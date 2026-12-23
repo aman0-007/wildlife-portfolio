@@ -33,11 +33,15 @@ Everything lives in `src/data/`. No component needs editing.
 
 **Remove a photograph:** delete its entry, run `npm run photos`, then `npm run check` to see where it was still used.
 
+## Publishing
+
+`.github/workflows/deploy.yml` checks, builds and publishes the site to GitHub Pages on every push to `main`. It needs one setting: **Settings > Pages > Build and deployment > Source: GitHub Actions**. To publish without a push, open the Actions tab, choose "Deploy to GitHub Pages" and press "Run workflow".
+
 ## Before going live
 
 - Replace the sample name, texts, awards and photographs, then set `showSampleCredits: false` in `site.ts`.
 - Set `contact.email`, `contact.instagram` and `contact.formEndpoint` in `site.ts`. The endpoint is any URL that accepts a JSON POST, such as a Formspree form. While it is empty, the form prepares an email for the visitor to send.
 - Update the title and description in `index.html` too.
-- The site uses real URLs (`/stories/...`), so the host must serve `index.html` for unknown paths.
+- On a host other than GitHub Pages, serve `index.html` for unknown paths, because the site uses real URLs (`/stories/...`).
 
 Sample photographs are from Unsplash, under the Unsplash License. Behind a proxy, run `npm run photos` with `NODE_USE_ENV_PROXY=1`.

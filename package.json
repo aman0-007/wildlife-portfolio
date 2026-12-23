@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "photos": "node scripts/photos.ts",
-    "check": "node scripts/check-data.ts"
+    "check": "node scripts/check-data.ts",
+    "pages": "node scripts/static-pages.ts"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",

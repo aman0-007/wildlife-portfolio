@@ -10,7 +10,9 @@ import { Home } from '@/pages/Home';
 
 const StoryPage = lazy(() => import('@/pages/StoryPage'));
 const SpeciesPage = lazy(() => import('@/pages/SpeciesPage'));
-const Router = import.meta.env.VITE_ROUTER === 'hash' ? HashRouter : BrowserRouter;
+const hash = import.meta.env.VITE_ROUTER === 'hash';
+const Router = hash ? HashRouter : BrowserRouter;
+const basename = hash ? undefined : import.meta.env.BASE_URL.replace(/\/$/, '');
 
 /** The old page fades, the new one starts at its top. */
 function Pages() {
@@ -40,7 +42,7 @@ export function App() {
   return (
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
-        <Router>
+        <Router basename={basename}>
           <ExhibitionProvider>
             <Nav />
             <Pages />

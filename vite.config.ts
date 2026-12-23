@@ -5,7 +5,8 @@ import tailwindcss from '@tailwindcss/vite';
 
 // `vite build --mode embed` makes a build that runs from any folder, with hash routes.
 export default defineConfig(({ mode }) => ({
-  base: mode === 'embed' ? './' : '/',
+  // BASE_PATH is the folder the site is served from, such as /wildlife-portfolio on GitHub Pages
+  base: mode === 'embed' ? './' : `${process.env.BASE_PATH ?? ''}/`,
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
 }));
