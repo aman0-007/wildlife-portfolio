@@ -1,0 +1,53 @@
+import { lazy, Suspense, useEffect, useRef } from 'react';
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
+import { BrowserRouter, HashRouter, Route, Routes, useLocation } from 'react-router';
+import { Cursor } from '@/components/Cursor';
+import { ExhibitionProvider, useExhibition } from '@/components/Exhibition';
+import { Footer } from '@/components/Footer';
+import { Nav } from '@/components/Nav';
+import { ErrorBoundary, Loading, Missing } from '@/components/States';
+import { Home } from '@/pages/Home';
+
+const StoryPage = lazy(() => import('@/pages/StoryPage'));
+const SpeciesPage = lazy(() => import('@/pages/SpeciesPage'));
+const Router = import.meta.env.VITE_ROUTER === 'hash' ? HashRouter : BrowserRouter;
+
+/** The old page fades, the new one starts at its top. */
+function Pages() {
+  const location = useLocation();
+  const { jumpTop } = useExhibition();
+  const first = useRef(true);
+  useEffect(() => { first.current = false; }, []);
+  return (
+    <AnimatePresence mode="wait" onExitComplete={jumpTop}>
+      <motion.div key={location.pathname} initial={first.current ? false : { opacity: 0 }} animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }} transition={{ duration: 0.45, ease: 'easeInOut' }}>
+        <Suspense fallback={<Loading />}>
+          <Routes location={location}>
+            <Route path="/" element={<Home />} />
+            <Route path="/stories/:slug" element={<StoryPage />} />
+            <Route path="/species/:slug" element={<SpeciesPage />} />
+            <Route path="*" element={<Missing what="The page you followed does not exist, or has moved on." />} />
+          </Routes>
+        </Suspense>
+        <Footer />
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
+export function App() {
+  return (
+    <ErrorBoundary>
+      <MotionConfig reducedMotion="user">
+        <Router>
+          <ExhibitionProvider>
+            <Nav />
+            <Pages />
+          </ExhibitionProvider>
+          <Cursor />
+        </Router>
+      </MotionConfig>
+    </ErrorBoundary>
+  );
+}
