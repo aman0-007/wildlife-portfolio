@@ -11,8 +11,10 @@ import { PhotoFrame } from '@/components/PhotoFrame';
 import { PhotoStrip } from '@/components/PhotoStrip';
 import { Lines, Rise, Shutter } from '@/components/Reveal';
 import { Empty, Missing } from '@/components/States';
+import { Status } from '@/components/Status';
 import { useSeo } from '@/hooks';
 import { imageFor } from '@/lib/image';
+import { edit } from '@/lib/preview';
 import { findPhoto, photosOf } from '@/lib/content';
 
 /** One long row at eye level. */
@@ -63,15 +65,16 @@ export default function SpeciesPage() {
     <main id="main" tabIndex={-1} data-tone="dark" data-over className="text-bone outline-none" style={{ background: now.ground }}>
       <header className="grid min-h-svh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
         <motion.div initial={{ clipPath: 'inset(0 0 0 30%)' }} animate={{ clipPath: 'inset(0 0 0 0%)' }} transition={{ duration: 1.3, ease: [0.22, 0.8, 0.24, 1] }} className="relative h-[58svh] lg:order-2 lg:h-full">
-          <PhotoFrame photo={cover} sizes="(min-width: 1024px) 56vw, 100vw" ratio={null} priority className="h-full" />
+          <PhotoFrame editAs={edit('species', now.slug)} photo={cover} sizes="(min-width: 1024px) 56vw, 100vw" ratio={null} priority className="h-full" />
           <div className="absolute inset-x-0 top-0 h-36 bg-[linear-gradient(rgb(12_14_11/0.72),transparent)]" />
         </motion.div>
-        <div className="px-[clamp(1.125rem,4.2vw,4.5rem)] pb-14 pt-10 lg:flex lg:flex-col lg:justify-end lg:pt-28">
+        <div {...edit('species', now.slug)} className="px-[clamp(1.125rem,4.2vw,4.5rem)] pb-14 pt-10 lg:flex lg:flex-col lg:justify-end lg:pt-28">
           <h1 className="t-xl" style={{ color: now.accent }}><Lines lines={[now.name]} delay={0.3} /></h1>
           <p className="mt-1 font-display text-2xl"><i>{now.latin}</i></p>
           <p className="mt-5 max-w-[44ch]">{now.essay}</p>
           <dl className="mt-8 grid max-w-[30rem] gap-5">
             <div><dt className="opacity-80">Together they are called</dt><dd className="font-display text-2xl">{now.collective}</dd></div>
+            <Status species={now} />
             <div><dt className="mb-2">Most active: {now.activeLabel}</dt><dd><ActiveHours species={now} /></dd></div>
           </dl>
         </div>

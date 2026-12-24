@@ -12,6 +12,7 @@ import { PhotoStrip } from '@/components/PhotoStrip';
 import { Lines, Rise, Shutter } from '@/components/Reveal';
 import { Missing } from '@/components/States';
 import { useSeo } from '@/hooks';
+import { edit } from '@/lib/preview';
 import { findPhoto, findPhotos, findPlace, placeLabel } from '@/lib/content';
 
 function Block({ block, trip }: { block: StoryBlock; trip: ReturnType<typeof findPhotos> }) {
@@ -57,15 +58,15 @@ export default function StoryPage() {
       <article>
         <header ref={ref} data-tone="dark" data-over className="relative h-svh min-h-[560px] overflow-hidden bg-char text-bone">
           <motion.div style={{ y }} className="absolute inset-0"><PhotoFrame photo={cover} sizes="100vw" ratio={null} priority className="h-full" /></motion.div>
-          <div className="absolute inset-0 bg-[linear-gradient(rgb(12_14_11/0.45),transparent_24%,transparent_45%,rgb(12_14_11/0.82))]" />
+          <div {...edit('stories', story.slug)} className="absolute inset-0 bg-[linear-gradient(rgb(12_14_11/0.45),transparent_24%,transparent_45%,rgb(12_14_11/0.82))]" />
           <div className="gutter absolute inset-x-0 bottom-0 pb-10">
-            <h1 className="t-xl max-w-[14ch]"><Lines lines={[story.title]} delay={0.3} /></h1>
+            <h1 className="t-xl max-w-[14ch]" {...edit('stories', story.slug)}><Lines lines={[story.title]} delay={0.3} /></h1>
             <p className="mt-4">{placeLabel(place)}. {story.date}</p>
           </div>
         </header>
         <div data-tone="bone" className="space-y-16 py-16 sm:space-y-28 sm:py-28">
-          <p className="gutter t-md mx-auto max-w-[34em] font-display !leading-[1.3]">{story.intro}</p>
-          {story.blocks.map((b, i) => <Block key={i} block={b} trip={trip} />)}
+          <p className="gutter t-md mx-auto max-w-[34em] font-display !leading-[1.3]" {...edit('stories', story.slug)}>{story.intro}</p>
+          {story.blocks.map((b, i) => <div key={i} {...edit('stories', story.slug)}><Block block={b} trip={trip} /></div>)}
           <section className="pl-[clamp(1.125rem,4.2vw,4.5rem)]" aria-labelledby="trip-title">
             <div className="flex flex-wrap items-baseline gap-x-8 pb-4"><h2 id="trip-title" className="t-md">From this trip</h2>
               {place && <button type="button" className="link" onClick={() => { setPlace(place.id); goTo('map'); }}>Find {place.name} on the map</button>}</div>

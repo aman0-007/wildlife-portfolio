@@ -36,6 +36,8 @@ jobs:
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - run: npm run pages
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

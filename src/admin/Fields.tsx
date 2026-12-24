@@ -4,7 +4,15 @@ import { ArrowDown, ArrowUp, Close } from '@/components/Icons';
 import type { Field } from './schema';
 
 type Obj = Record<string, any>;
-interface AdminContext { content: Content; thumb: (p: Photo) => string }
+interface AdminContext {
+  content: Content;
+  thumb: (p: Photo) => string;
+  /** Adds uploaded files to the library and gives back their ids. */
+  addPhotos: (files: File[]) => Promise<{ ids: string[]; errors: string[] }>;
+  /** Opens a form for a new entry, with a way back. */
+  create: (list: 'locations' | 'species') => void;
+}
+export const ACCEPT = 'image/jpeg,image/png,image/webp,image/avif';
 export const Admin = createContext<AdminContext>(null!);
 export const useAdmin = () => useContext(Admin);
 
@@ -27,14 +35,26 @@ export function Dialog({ title, onClose, children, wide }: { title: string; onCl
 }
 
 export function PhotoPicker({ chosen, many, onDone, onClose }: { chosen: string[]; many?: boolean; onDone: (ids: string[]) => void; onClose: () => void }) {
-  const { content } = useAdmin();
+  const { content, addPhotos } = useAdmin();
+  const file = useRef<HTMLInputElement>(null);
+  const [note, setNote] = useState('');
+  async function upload(files: File[]) {
+    if (!files.length) return;
+    setNote('Reading');
+    const { ids, errors } = await addPhotos(files);
+    setNote(errors.join(' '));
+    if (ids.length) { if (many) setPicked((p) => [...p, ...ids]); else onDone([ids[0]]); }
+  }
   const [picked, setPicked] = useState(chosen.filter(Boolean));
   const [q, setQ] = useState('');
   const shown = content.photos.filter((p) => `${p.title} ${p.subject}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <Dialog title={many ? 'Choose photographs' : 'Choose a photograph'} onClose={onClose} wide>
       <div className="flex flex-wrap gap-3 pb-4"><input className="a-input max-w-xs" type="search" placeholder="Search" aria-label="Search photographs" value={q} onChange={(e) => setQ(e.target.value)} />
-        {many && <button type="button" className="a-main" onClick={() => onDone(picked)}>Use {picked.length} photographs</button>}</div>
+        <input ref={file} type="file" hidden multiple={many} accept={ACCEPT} onChange={(e) => { void upload([...(e.target.files ?? [])]); e.target.value = ''; }} />
+        <button type="button" className="a-link" onClick={() => file.current?.click()}>Upload {many ? 'new ones' : 'a new one'}</button>
+        {many && <button type="button" className="a-main ml-auto" onClick={() => onDone(picked)}>Use {picked.length} photographs</button>}</div>
+      {note && <p role="status" className="pb-3">{note}</p>}
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
         {shown.map((p) => {
           const at = picked.indexOf(p.id);
@@ -138,12 +158,12 @@ function Blocks({ value, onChange }: { value: StoryBlock[]; onChange: (v: StoryB
   );
 }
 
-function Input({ field, value, onChange }: { field: Field; value: any; onChange: (v: any) => void }) {
-  const { content } = useAdmin();
+function Input({ field, value, onChange, path }: { field: Field; path: string; value: any; onChange: (v: any) => void }) {
+  const { content, create } = useAdmin();
   const id = useId();
   const optional = (v: string) => onChange(v || undefined);
   switch (field.type) {
-    case 'group': return <Label field={field}><Form fields={field.fields} value={value} onChange={onChange} /></Label>;
+    case 'group': return <Label field={field}><Form fields={field.fields} value={value} onChange={onChange} path={`${path}.`} /></Label>;
     case 'text': return <Label id={id} field={field}><input id={id} className="a-input" value={value ?? ''} onChange={(e) => onChange(e.target.value)} /></Label>;
     case 'optionalText': return <Label id={id} field={field}><input id={id} className="a-input" value={value ?? ''} onChange={(e) => optional(e.target.value)} /></Label>;
     case 'area': return <Label id={id} field={field}><textarea id={id} className="a-input" rows={3} value={value ?? ''} onChange={(e) => onChange(e.target.value)} /></Label>;
@@ -151,7 +171,7 @@ function Input({ field, value, onChange }: { field: Field; value: any; onChange:
     case 'number': return <Label id={id} field={field}><NumberInput id={id} value={value} onChange={onChange} /></Label>;
     case 'color': return <Label id={id} field={field}><span className="flex gap-3"><input type="color" aria-label={`${field.label}, picker`} className="h-11 w-16" value={/^#[0-9a-f]{6}$/i.test(value) ? value : '#000000'} onChange={(e) => onChange(e.target.value)} /><input id={id} className="a-input max-w-[8rem]" value={value} onChange={(e) => onChange(e.target.value)} /></span></Label>;
     case 'toggle': return <div><label className="flex min-h-11 items-center gap-3 font-medium"><input type="checkbox" className="size-5 accent-clay" checked={!!value} onChange={(e) => onChange(field.key === 'unlisted' ? e.target.checked || undefined : e.target.checked)} />{field.label}</label>{field.help && <p className="text-sm text-stone">{field.help}</p>}</div>;
-    case 'select': return <Label id={id} field={field}><select id={id} className="a-input" value={value ?? ''} onChange={(e) => (field.none ? optional(e.target.value) : onChange(e.target.value))}>{(field.none || !value) && <option value="">{field.none ?? 'Choose one'}</option>}{field.options(content).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></Label>;
+    case 'select': return <Label id={id} field={field}><select id={id} className="a-input" value={value ?? ''} onChange={(e) => (field.none ? optional(e.target.value) : onChange(e.target.value))}>{(field.none || !value) && <option value="">{field.none ?? 'Choose one'}</option>}{field.options(content).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>{field.adds && <button type="button" className="a-link" onClick={() => create(field.adds!)}>Add a new {field.adds === 'species' ? 'room' : 'place'}</button>}</Label>;
     case 'checks': return <Label field={field}><div className="flex flex-wrap gap-x-6">{field.options(content).map((o) => <label key={o.value} className="flex min-h-11 items-center gap-2"><input type="checkbox" className="size-5 accent-clay" checked={value.includes(o.value)} onChange={(e) => onChange(e.target.checked ? [...value, o.value] : value.filter((x: string) => x !== o.value))} />{o.label}</label>)}</div></Label>;
     case 'photo': case 'optionalPhoto': return <Label field={field}><PhotoField optional={field.type === 'optionalPhoto'} value={value} onChange={onChange} /></Label>;
     case 'photos': return <Label field={field}><PhotosField value={value} onChange={onChange} /></Label>;
@@ -163,13 +183,17 @@ function Input({ field, value, onChange }: { field: Field; value: any; onChange:
       </Label>);
     case 'list': return (
       <Label field={field}>
-        <ul className="space-y-3">{(value as Obj[]).map((item, i) => <li key={i} className="flex items-start gap-3 border-t border-ink/15 pt-3"><div className="grid flex-1 gap-3 sm:grid-cols-2"><Form fields={field.fields} value={item} onChange={(v) => onChange(value.map((x: Obj, k: number) => (k === i ? v : x)))} bare /></div><Order at={i} count={value.length} what={`${field.item} ${i + 1}`} onMove={(to) => onChange(move(value, i, to))} onRemove={() => onChange(value.filter((_: Obj, k: number) => k !== i))} /></li>)}</ul>
+        <ul className="space-y-3">{(value as Obj[]).map((item, i) => <li key={i} className="flex items-start gap-3 border-t border-ink/15 pt-3"><div className="grid min-w-0 flex-1 gap-3"><Form fields={field.fields} value={item} onChange={(v) => onChange(value.map((x: Obj, k: number) => (k === i ? v : x)))} bare /></div><Order at={i} count={value.length} what={`${field.item} ${i + 1}`} onMove={(to) => onChange(move(value, i, to))} onRemove={() => onChange(value.filter((_: Obj, k: number) => k !== i))} /></li>)}</ul>
         <button type="button" className="a-link" onClick={() => onChange([...value, field.blank(content)])}>Add {field.item}</button>
       </Label>);
   }
 }
 
-export function Form({ fields, value, onChange, bare }: { fields: Field[]; value: Obj; onChange: (v: any) => void; bare?: boolean }) {
-  const inputs = fields.map((f) => <Input key={f.key} field={f} value={value[f.key]} onChange={(v) => { const next = { ...value, [f.key]: v }; if (v === undefined) delete next[f.key]; onChange(next); }} />);
-  return bare ? <>{inputs}</> : <div className="space-y-6">{inputs}</div>;
+export function Form({ fields, value, onChange, bare, path = '' }: { fields: Field[]; value: Obj; onChange: (v: any) => void; bare?: boolean; path?: string }) {
+  const inputs = fields.map((f) => (
+    <div key={f.key} data-path={path + f.key} className="scroll-mt-20">
+      <Input field={f} path={path + f.key} value={value[f.key]} onChange={(v) => { const next = { ...value, [f.key]: v }; if (v === undefined) delete next[f.key]; onChange(next); }} />
+    </div>
+  ));
+  return bare ? <>{inputs}</> : <div className="space-y-5">{inputs}</div>;
 }

@@ -9,6 +9,7 @@ import { useExhibition, type SectionId } from '@/components/Exhibition';
 import { useSeo } from '@/hooks';
 import { About } from '@/sections/About';
 import { Contact } from '@/sections/Contact';
+import { Day } from '@/sections/Day';
 import { Hero } from '@/sections/Hero';
 import { Recognition } from '@/sections/Recognition';
 import { Stories } from '@/sections/Stories';
@@ -16,14 +17,15 @@ import { Wild } from '@/sections/Wild';
 import { Work } from '@/sections/Work';
 import { WorldMap } from '@/sections/WorldMap';
 
-export function Home() {
+/** `back`: the visitor returned here, so the page keeps their place. */
+export function Home({ back }: { back: boolean }) {
   const { goTo } = useExhibition();
   const section = (useLocation().state as { section?: SectionId } | null)?.section;
   useSeo(site.seo.title, site.seo.description);
 
   // Arriving from another page, go straight to the section that was asked for
   useEffect(() => {
-    if (!section) return;
+    if (!section || back) return;
     const t = setTimeout(() => goTo(section, true), 60);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -35,6 +37,7 @@ export function Home() {
       <Hero /><Work />
       {species.length > 0 && <Wild />}
       {stories.length > 0 && <Stories />}
+      <Day />
       <About />
       {places.length > 0 && <WorldMap />}
       {achievements.length > 0 && <Recognition />}

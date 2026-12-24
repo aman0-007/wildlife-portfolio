@@ -2,31 +2,31 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { site } from '@/data/site';
 import { useExhibition } from '@/components/Exhibition';
-import { ArrowRight } from '@/components/Icons';
+import { ArrowRight, Close } from '@/components/Icons';
 import { PhotoFrame } from '@/components/PhotoFrame';
-import { findPhoto, gallery } from '@/lib/content';
+import { edit } from '@/lib/preview';
+import { findPhoto, findPhotos, gallery } from '@/lib/content';
 
 const kinds = [
   { id: 'collaboration', label: 'Collaboration', prompt: 'What would you like to make together?' },
   { id: 'assignment', label: 'Assignment', prompt: 'What is the story, and who is it for?' },
-  { id: 'licensing', label: 'Licensing', prompt: 'Where will the photograph appear, and for how long?' },
+  { id: 'licensing', label: 'Licence or print', prompt: 'Where will it appear, or hang? Sizes and dates help.' },
   { id: 'other', label: 'Something else', prompt: 'What is on your mind?' },
 ] as const;
 type Kind = (typeof kinds)[number]['id'];
 
-const empty = { kind: 'collaboration' as Kind, name: '', email: '', photo: '', use: 'Editorial', where: '', when: '', message: '' };
+const empty = { kind: 'collaboration' as Kind, name: '', email: '', photos: [] as string[], use: 'Editorial', where: '', when: '', message: '' };
 type Values = typeof empty;
 type Errors = Partial<Record<keyof Values, string>>;
-const DRAFT = 'enquiry-draft';
+const DRAFT = 'enquiry-draft-2';
 
 function readDraft(): Values {
   try { return { ...empty, ...JSON.parse(sessionStorage.getItem(DRAFT) ?? '{}') }; } catch { return empty; }
 }
 
 function letter(v: Values) {
-  const photo = findPhoto(v.photo);
   const extra = v.kind === 'licensing'
-    ? [photo && `Photograph: ${photo.title} (${photo.id})`, `Use: ${v.use}`]
+    ? [...findPhotos(v.photos).map((p) => `Photograph: ${p.title} (${p.id})`), `Use: ${v.use}`]
     : v.kind === 'assignment' ? [v.where && `Where: ${v.where}`, v.when && `When: ${v.when}`] : [];
   return {
     subject: `${kinds.find((k) => k.id === v.kind)!.label} enquiry from ${v.name}`,
@@ -53,18 +53,18 @@ export function Contact() {
   const cover = findPhoto(site.contactPhoto);
   const kind = kinds.find((k) => k.id === v.kind)!;
   const mail = letter(v);
-  const wanted = findPhoto(v.photo);
+  const wanted = findPhotos(v.photos);
 
   useEffect(() => { try { sessionStorage.setItem(DRAFT, JSON.stringify(v)); } catch { /* private mode */ } }, [v]);
   useEffect(() => {
     if (!licence) return;
-    setV((s) => ({ ...s, kind: 'licensing', photo: licence }));
+    setV((s) => ({ ...s, kind: 'licensing', photos: licence }));
     setState('edit');
     setLicence(null);
   }, [licence, setLicence]);
 
   const set = <K extends keyof Values>(key: K, value: Values[K]) => { setV((s) => ({ ...s, [key]: value })); setErrors((e) => ({ ...e, [key]: undefined })); };
-  const bind = (key: 'name' | 'email' | 'where' | 'when' | 'message' | 'photo' | 'use') => ({
+  const bind = (key: 'name' | 'email' | 'where' | 'when' | 'message' | 'use') => ({
     id: `enquiry-${key}`, name: key, value: v[key], className: 'field',
     'aria-invalid': !!errors[key], 'aria-describedby': errors[key] ? `enquiry-${key}-error` : undefined,
     onChange: (e: { target: { value: string } }) => set(key, e.target.value),
@@ -75,7 +75,7 @@ export function Contact() {
     const found: Errors = {};
     if (!v.name.trim()) found.name = 'Please add your name.';
     if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) found.email = 'Please add an email address I can reply to.';
-    if (v.kind === 'licensing' && !v.photo) found.photo = 'Please choose a photograph.';
+    if (v.kind === 'licensing' && !wanted.length) found.photos = 'Please choose a photograph.';
     if (v.message.trim().length < 10) found.message = 'A sentence or two will help me answer well.';
     setErrors(found);
     const first = Object.keys(found)[0];
@@ -83,7 +83,7 @@ export function Contact() {
     if (!site.contact.formEndpoint) { setCopied(null); setState('compose'); return; }
     setState('sending');
     try {
-      const res = await fetch(site.contact.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...v, subject: mail.subject }) });
+      const res = await fetch(site.contact.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...v, photos: wanted.map((p) => p.title).join(', '), subject: mail.subject }) });
       if (!res.ok) throw new Error(String(res.status));
       setState('sent');
       setV(empty);
@@ -92,14 +92,14 @@ export function Contact() {
 
   return (
     <section id="contact" tabIndex={-1} data-tone="dark" data-over aria-labelledby="contact-title" className="relative isolate overflow-hidden bg-char text-bone outline-none">
-      {cover && <div className="absolute inset-0 -z-10"><PhotoFrame photo={cover} sizes="100vw" ratio={null} className="h-full" decorative /><div className="absolute inset-0 bg-[linear-gradient(rgb(16_19_16/0.5),rgb(16_19_16/0.72)_45%,#141713)] lg:bg-[linear-gradient(to_top,#141713,transparent_30%),linear-gradient(to_right,rgb(16_19_16/0.25),rgb(16_19_16/0.9)_52%)]" /></div>}
-      <div className="gutter grid gap-14 pb-20 pt-40 lg:min-h-svh lg:grid-cols-2 lg:gap-24 lg:pb-28 lg:pt-32">
+      {cover && <div className="absolute inset-0 -z-10"><PhotoFrame photo={cover} sizes="100vw" ratio={null} className="h-full" decorative /><div {...edit('site', 'contactPhoto')} className="absolute inset-0 bg-[linear-gradient(rgb(16_19_16/0.5),rgb(16_19_16/0.72)_45%,#141713)] lg:bg-[linear-gradient(to_top,#141713,transparent_30%),linear-gradient(to_right,rgb(16_19_16/0.25),rgb(16_19_16/0.9)_52%)]" /></div>}
+      <div {...edit('site', 'contactPhoto')} className="gutter grid gap-14 pb-20 pt-40 lg:min-h-svh lg:grid-cols-2 lg:gap-24 lg:pb-28 lg:pt-32">
         <div className="flex flex-col lg:justify-between">
-          <h2 id="contact-title" className="t-xl max-w-[9ch]">{site.headings.contact}</h2>
+          <h2 id="contact-title" className="t-xl max-w-[9ch]" {...edit('site', 'headings.contact')}>{site.headings.contact}</h2>
           <div className="mt-8">
-            <p className="prose-field max-w-[32ch]">{site.contact.invitation}</p>
-            <a href={`mailto:${site.contact.email}`} className="link mt-5 text-lg">{site.contact.email}</a><br />
-            <a href={site.contact.instagram.url} target="_blank" rel="noreferrer" className="link text-lg">Instagram, {site.contact.instagram.handle}</a>
+            <p className="prose-field max-w-[32ch]" {...edit('site', 'contact.invitation')}>{site.contact.invitation}</p>
+            <a href={`mailto:${site.contact.email}`} className="link mt-5 text-lg" {...edit('site', 'contact.email')}>{site.contact.email}</a><br />
+            <a href={site.contact.instagram.url} target="_blank" rel="noreferrer" className="link text-lg" {...edit('site', 'contact.instagram')}>Instagram, {site.contact.instagram.handle}</a>
           </div>
         </div>
 
@@ -139,10 +139,22 @@ export function Contact() {
                 <Field id="enquiry-email" label="Your email" error={errors.email}><input {...bind('email')} type="email" autoComplete="email" /></Field>
               </div>
               {v.kind === 'licensing' && (
-                <div className="grid grid-cols-[minmax(0,1fr)_5.500rem] items-end gap-x-5 gap-y-7 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_5.500rem]">
-                  <Field id="enquiry-photo" label="Photograph" error={errors.photo} className="max-sm:col-start-1"><select {...bind('photo')}><option value="">Choose one</option>{gallery.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select></Field>
-                  <Field id="enquiry-use" label="Use" className="max-sm:row-start-2"><select {...bind('use')}>{['Editorial', 'Book or magazine', 'Commercial', 'Exhibition or print', 'Education or conservation'].map((o) => <option key={o}>{o}</option>)}</select></Field>
-                  {wanted && <PhotoFrame key={wanted.id} photo={wanted} sizes="6rem" ratio={1} className="max-sm:row-span-2 max-sm:row-start-1 max-sm:col-start-2" />}
+                <div>
+                  {wanted.length > 0 && (
+                    <ul className="mb-5 flex flex-wrap gap-3" aria-label="Photographs you are asking about">
+                      {wanted.map((p) => (
+                        <li key={p.id} className="relative w-24"><PhotoFrame photo={p} sizes="6rem" ratio={1} decorative />
+                          <button type="button" aria-label={`Leave out ${p.title}`} onClick={() => set('photos', v.photos.filter((id) => id !== p.id))} className="absolute right-0 top-0 grid size-9 place-items-center bg-char/75 hover:text-lichen"><Close /></button></li>
+                      ))}
+                    </ul>
+                  )}
+                  <div className="grid gap-7 sm:grid-cols-2">
+                    <Field id="enquiry-photos" label={wanted.length ? 'Add another photograph' : 'Photograph'} error={errors.photos}>
+                      <select id="enquiry-photos" className="field" value="" aria-invalid={!!errors.photos} aria-describedby={errors.photos ? 'enquiry-photos-error' : undefined} onChange={(e) => set('photos', [...v.photos, e.target.value])}>
+                        <option value="">Choose one</option>{gallery.filter((p) => !v.photos.includes(p.id)).map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select>
+                    </Field>
+                    <Field id="enquiry-use" label="Use"><select {...bind('use')}>{['Print for my wall', 'Editorial', 'Book or magazine', 'Commercial', 'Exhibition', 'Education or conservation'].map((o) => <option key={o}>{o}</option>)}</select></Field>
+                  </div>
                 </div>
               )}
               {v.kind === 'assignment' && (

@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
+import { editing } from '@/lib/preview';
 
 const ease = [0.22, 0.8, 0.24, 1] as const;
 
 /** Lines that rise out of a mask, one after the other. */
 export function Lines({ lines, delay = 0, onScroll }: { lines: string[]; delay?: number; onScroll?: boolean }) {
   const to = { y: '0%' };
+  // While somebody types, the words must not keep rising
+  if (editing) return <>{lines.map((line, i) => <span key={i} className="block">{line || '…'}</span>)}</>;
   return (
     <>
       {lines.map((line, i) => (

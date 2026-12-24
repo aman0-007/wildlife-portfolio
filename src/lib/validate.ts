@@ -66,6 +66,7 @@ export function validate(c: Content): Problem[] {
   c.site.hero.forEach((id) => s.photo(id, 'Opening photographs'));
   s.photo(c.site.contactPhoto, 'Contact background'); s.photo(c.site.about.portrait, 'Portrait');
   if (c.site.contact.formEndpoint && !/^https:\/\//.test(c.site.contact.formEndpoint)) s.add('The form address must start with https://');
+  c.site.day?.moments.forEach((m, i) => { s.photo(m.photo, `One day, moment ${i + 1}`); if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(m.time)) s.add(`One day, moment ${i + 1}: write the time like 05:50.`); });
   c.site.about.favourites.forEach((f) => { if (!slugs.has(f.species)) s.add('Favourite animals: a species room no longer exists.'); });
   return out;
 }
@@ -78,6 +79,7 @@ export function usedBy(c: Content, kind: 'photo' | 'species' | 'location' | 'cat
     if (site.hero.includes(id)) out.push('the opening photographs');
     if (site.contactPhoto === id) out.push('the contact background');
     if (site.about.portrait === id) out.push('the portrait');
+    if (site.day?.moments.some((m) => m.photo === id)) out.push('the section about one day');
     c.species.forEach((s) => { if (s.cover === id) out.push(`the ${s.name} room`); });
     c.stories.forEach((s) => { if (s.cover === id || s.photos.includes(id) || s.blocks.some((b) => ('photo' in b && b.photo === id) || ('photos' in b && b.photos.includes(id)))) out.push(`the story “${s.title}”`); });
     c.achievements.forEach((a) => { if (a.photo === id) out.push(`the achievement “${a.title}”`); });

@@ -4,6 +4,7 @@ import { select } from 'd3-selection';
 import 'd3-transition';
 import { zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
 import { feature } from 'topojson-client';
+import { edit } from '@/lib/preview';
 import type { FeatureCollection } from 'geojson';
 import { AnimatePresence, motion } from 'framer-motion';
 import { places } from '@/data/locations';
@@ -16,8 +17,6 @@ import { Loading } from '@/components/States';
 import { useMedia } from '@/hooks';
 import { coordinates, photosAt, placeLabel } from '@/lib/content';
 
-const regions = [...new Set(places.map((p) => p.region))];
-const countries = [...new Set(places.map((p) => p.country))].sort();
 /** The part of the globe worth showing: everything but Antarctica. */
 const FRAME: GeoJSON.MultiPoint = { type: 'MultiPoint', coordinates: [[-168, 0], [178, 0], [0, 78], [0, -54]] };
 
@@ -43,6 +42,8 @@ export function WorldMap() {
   const [hover, setHover] = useState<string | null>(null);
   const reduced = useMedia('(prefers-reduced-motion: reduce)');
 
+  const regions = [...new Set(places.map((p) => p.region))];
+  const countries = [...new Set(places.map((p) => p.country))].sort();
   const shown = places.filter((p) => filter === 'all' || p.region === filter || p.country === filter);
   const place = places.find((p) => p.id === selected);
 
@@ -114,7 +115,7 @@ export function WorldMap() {
   return (
     <section id="map" tabIndex={-1} data-tone="dark" aria-labelledby="map-title" className="bg-char pt-20 text-bone outline-none lg:pt-24">
       <div className="gutter flex flex-wrap items-end justify-between gap-x-12 gap-y-4 pb-6">
-        <h2 id="map-title" className="t-lg">{site.headings.map}</h2>
+        <h2 id="map-title" className="t-lg" {...edit('site', 'headings.map')}>{site.headings.map}</h2>
         <div className="flex max-w-full flex-wrap items-center gap-x-7 gap-y-1">
           <div role="group" aria-label="Filter the map by region" className="flex flex-wrap gap-x-7">
             {['all', ...regions].map((r) => (
@@ -176,9 +177,9 @@ export function WorldMap() {
             {place ? (
               <motion.div key={place.id} className="p-5 pb-10 sm:p-7" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
                 <button type="button" onClick={() => setPlace(null)} className="-ml-1 flex min-h-11 items-center gap-3 text-ash hover:text-bone"><ArrowLeft /> All places</button>
-                <h3 className="t-md mt-2">{place.name}</h3>
+                <h3 className="t-md mt-2" {...edit('locations', place.id)}>{place.name}</h3>
                 <p className="mt-1 text-sm text-ash">{place.country}. {coordinates(place)}</p>
-                <p className="mt-3">{place.description}</p>
+                <p className="mt-3" {...edit('locations', place.id)}>{place.description}</p>
                 <div className="mt-5 grid grid-cols-2 gap-2">
                   {photosAt(place.id).map((p, i, set) => <div key={p.id} className={i === 0 ? 'col-span-2' : ''}><PhotoButton photo={p} set={set} sizes="25rem" ratio={i === 0 ? 1.4 : 1} caption={i === 0} /></div>)}
                 </div>

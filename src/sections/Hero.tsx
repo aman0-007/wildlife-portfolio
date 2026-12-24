@@ -5,6 +5,7 @@ import { useExhibition } from '@/components/Exhibition';
 import { ArrowDown, Pause, Play } from '@/components/Icons';
 import { PhotoFrame } from '@/components/PhotoFrame';
 import { Lines } from '@/components/Reveal';
+import { edit } from '@/lib/preview';
 import { useMedia } from '@/hooks';
 import { findPhotos, placeLabel, placeOf } from '@/lib/content';
 
@@ -18,7 +19,7 @@ export function Hero() {
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(true);
   const running = playing && !reduced && frames.length > 1;
-  const photo = frames[at];
+  const photo = frames[at] ?? frames[0];
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const drift = useTransform(scrollYProgress, [0, 1], ['0%', reduced ? '0%' : '26%']);
@@ -44,12 +45,12 @@ export function Hero() {
         </AnimatePresence>
       </motion.div>
       <div className="absolute inset-0 bg-[linear-gradient(rgb(12_14_11/0.45),transparent_22%,transparent_45%,rgb(12_14_11/0.82))]" />
-      <motion.div className="absolute inset-0 bg-char" style={{ opacity: dim }} />
+      <motion.div className="absolute inset-0 bg-char" style={{ opacity: dim }} {...edit('site', 'hero')} />
 
       <motion.div style={{ y: lift }} className="gutter absolute inset-x-0 bottom-0 grid items-end gap-x-10 gap-y-7 pb-7 sm:pb-10 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div>
-          <h1 className="t-xl"><Lines lines={[site.name]} delay={0.25} /></h1>
-          <p className="prose-field mt-2 max-w-[30ch] sm:max-w-none"><Lines lines={[site.tagline]} delay={0.5} /></p>
+          <h1 className="t-xl" {...edit('site', 'name')}><Lines lines={[site.name]} delay={0.25} /></h1>
+          <p className="prose-field mt-2 max-w-[30ch] sm:max-w-none" {...edit('site', 'tagline')}><Lines lines={[site.tagline]} delay={0.5} /></p>
           <motion.button type="button" onClick={() => goTo('work')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1, duration: 0.8 }}
             className="link mt-4 text-lg [--ax:0] [--ay:4px]">{site.headings.explore} <ArrowDown /></motion.button>
         </div>

@@ -48,7 +48,11 @@ export function github(token: string) {
         shas[name] = file.sha;
         return [name, JSON.parse(await call<string>(`git/blobs/${file.sha}`, { raw: true }))];
       }));
-      return { content: Object.fromEntries(parts) as Content, shas };
+      const content = Object.fromEntries(parts) as Content;
+      // Versions from before the section about one day
+      content.site.day ??= { moments: [] };
+      content.site.headings.day ??= '';
+      return { content, shas };
     },
 
     history: () => call<{ sha: string; commit: { message: string; author: { date: string } } }[]>(`commits?path=${DIR}&sha=${BRANCH}&per_page=30`)

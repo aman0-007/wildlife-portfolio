@@ -16,7 +16,9 @@ npm run dev
 
 ## The control room
 
-Open `/admin` on the published site. It edits every photograph, text, story, species room, map location, achievement and category, with a preview before anything goes public. **Publish** saves one commit to `main`, and the workflow below rebuilds the site. **History** brings back any earlier version.
+Open `/admin` on the published site. It shows the website itself: click any photograph or text to change it, and the page follows as you type. The other tabs list everything for bigger jobs, such as uploading many photographs and setting their place or category together. Every step can be undone.
+
+**Publish** lists what changed, saves one commit to `main`, and the workflow below rebuilds the site. **History** brings back any earlier version.
 
 **Giving somebody access.** They need an access key, not a GitHub account. The repository owner makes it:
 
@@ -29,6 +31,12 @@ Open `/admin` on the published site. It edits every photograph, text, story, spe
 The key can change every file in this repository, so make one per person. To end somebody's access, delete their key on GitHub. Commits made with it appear under the owner's name.
 
 Uploads are reduced to 2600 px and lose hidden data such as GPS positions. If this repository is public, so are its uploads and its history, including photographs that were later replaced.
+
+## Links to one photograph
+
+Every photograph has its own address, `/photo/<id>`, with its own title and picture when it is shared. `npm run pages` writes these after a build, along with a sitemap, using `SITE_URL` as the public address.
+
+In components, `edit(section, key)` from `src/lib/preview.ts` marks what a click changes in the control room. Add it to anything new that comes from the content.
 
 ## Changing the content by hand
 

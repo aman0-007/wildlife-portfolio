@@ -6,7 +6,9 @@ import { places } from '@/data/locations';
 import { site } from '@/data/site';
 import { species } from '@/data/species';
 import { stories } from '@/data/stories';
+import { edit } from '@/lib/preview';
 import { useExhibition, type SectionId } from './Exhibition';
+import { Shortlist } from './Shortlist';
 import { ArrowUp } from './Icons';
 
 const all: { id: SectionId; label: string }[] = [
@@ -18,8 +20,6 @@ const all: { id: SectionId; label: string }[] = [
   { id: 'recognition', label: 'Recognition' },
   { id: 'contact', label: 'Contact' },
 ];
-const missing: Partial<Record<SectionId, boolean>> = { wild: !species.length, stories: !stories.length, map: !places.length, recognition: !achievements.length };
-const items = all.filter((i) => !missing[i.id]);
 
 /** Reads which section, and which wall colour, lies under the bar. */
 function useUnderBar(pathname: string) {
@@ -44,6 +44,8 @@ const TONES: Record<string, string> = {
 };
 
 export function Nav() {
+  const missing: Partial<Record<SectionId, boolean>> = { wild: !species.length, stories: !stories.length, map: !places.length, recognition: !achievements.length };
+  const items = all.filter((i) => !missing[i.id]);
   const { pathname } = useLocation();
   const { goTo } = useExhibition();
   const under = useUnderBar(pathname);
@@ -81,7 +83,7 @@ export function Nav() {
       <motion.header className={`gutter fixed inset-x-0 top-0 z-[70] flex h-16 items-center justify-between transition-colors duration-500 ${tone}`}
         initial={{ y: 0 }} animate={{ y: hidden && !menu ? '-100%' : '0%' }} transition={{ duration: 0.5, ease: [0.22, 0.8, 0.24, 1] }}
         onFocus={() => setHidden(false)}>
-        <Link to="/" onClick={() => pathname === '/' && go('top')} className="flex min-h-11 items-center font-display text-[1.45rem] leading-none">{site.name}</Link>
+        <Link to="/" onClick={() => pathname === '/' && go('top')} className="flex min-h-11 items-center font-display mr-auto text-[1.45rem] leading-none" {...edit('site', 'name')}>{site.name}</Link>
         <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex gap-8">
             {items.map(({ id, label }) => {
@@ -96,7 +98,8 @@ export function Nav() {
             })}
           </ul>
         </nav>
-        <button ref={toggle} type="button" className="-mr-2 flex min-h-11 items-center gap-3 px-2 lg:hidden" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(!menu)}>
+        <div className="ml-5 lg:ml-8 lg:empty:hidden">{!menu && <Shortlist />}</div>
+        <button ref={toggle} type="button" className="-mr-2 ml-3 flex min-h-11 items-center gap-3 px-2 lg:hidden" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(!menu)}>
           {menu ? 'Close' : 'Menu'}
           <span aria-hidden className="relative block h-2.5 w-6">
             <span className={`absolute inset-x-0 top-0 h-px bg-current transition-transform duration-500 ${menu ? 'translate-y-[5px] rotate-45' : ''}`} />

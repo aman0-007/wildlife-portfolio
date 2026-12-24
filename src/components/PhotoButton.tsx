@@ -1,5 +1,6 @@
 import type { Photo } from '@/data/types';
 import { placeLabel, placeOf } from '@/lib/content';
+import { edit } from '@/lib/preview';
 import { useExhibition } from './Exhibition';
 import { PhotoFrame } from './PhotoFrame';
 
@@ -18,7 +19,7 @@ interface Props {
 export function PhotoButton({ photo, set, sizes, ratio, caption = true, className = '', frameClass = '' }: Props) {
   const { open } = useExhibition();
   return (
-    <button type="button" className={`photo-hit ${className}`} data-cursor="View"
+    <button type="button" className={`photo-hit ${className}`} data-cursor="View" {...edit('photos', photo.id)}
       aria-label={`View ${photo.title}: ${photo.alt}`}
       onClick={() => open(set, Math.max(0, set.indexOf(photo)))}>
       <PhotoFrame photo={photo} sizes={sizes} ratio={ratio} className={frameClass} decorative />

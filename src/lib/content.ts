@@ -1,5 +1,6 @@
 import { photos } from '@/data/photos';
 import { places } from '@/data/locations';
+import { onDraft } from './preview';
 import type { Photo, Place } from '@/data/types';
 
 const photoMap = new Map(photos.map((p) => [p.id, p]));
@@ -7,6 +8,11 @@ const placeMap = new Map(places.map((p) => [p.id, p]));
 
 /** Every photograph visitors can browse. */
 export const gallery = photos.filter((p) => !p.unlisted);
+onDraft(() => {
+  photoMap.clear(); photos.forEach((p) => photoMap.set(p.id, p));
+  placeMap.clear(); places.forEach((p) => placeMap.set(p.id, p));
+  gallery.splice(0, gallery.length, ...photos.filter((p) => !p.unlisted));
+});
 export const findPhoto = (id: string): Photo | undefined => photoMap.get(id);
 /** Looks up several photographs and drops ids that no longer exist. */
 export const findPhotos = (ids: string[]): Photo[] => ids.map(findPhoto).filter((p): p is Photo => !!p);

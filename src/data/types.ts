@@ -46,6 +46,9 @@ export interface Species {
   activeLabel: string;
   note: string;
   essay: string;
+  /** IUCN Red List category. Leave out where a room covers many species. */
+  status?: 'LC' | 'NT' | 'VU' | 'EN' | 'CR';
+  statusNote?: string;
   /** How the room hangs its photographs. */
   hang: 'frieze' | 'stack' | 'scatter';
 }
@@ -100,7 +103,9 @@ export interface Site {
   /** Photo ids that open the site, in order. */
   hero: string[];
   contactPhoto: string;
-  headings: Record<'explore' | 'work' | 'workLine' | 'stories' | 'storiesLine' | 'philosophy' | 'favourites' | 'map' | 'recognition' | 'contact' | 'footer', string>;
+  /** The section that runs through one day. Times are on a 24-hour clock, such as 05:50. */
+  day: { moments: { time: string; photo: string; line: string }[] };
+  headings: Record<'explore' | 'work' | 'workLine' | 'stories' | 'storiesLine' | 'day' | 'philosophy' | 'favourites' | 'map' | 'recognition' | 'contact' | 'footer', string>;
   about: {
     portrait: string;
     greeting: string;

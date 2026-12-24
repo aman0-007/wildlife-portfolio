@@ -79,6 +79,41 @@
     "map": "Where I’ve been",
     "recognition": "Achievements and recognition",
     "contact": "Write to me",
-    "footer": "No baiting, no calls, no crowding."
+    "footer": "No baiting, no calls, no crowding.",
+    "day": "One day, if you stay for all of it"
+  },
+  "day": {
+    "moments": [
+      {
+        "time": "05:50",
+        "photo": "deer-mist",
+        "line": "The herd is already eating. The light arrives second."
+      },
+      {
+        "time": "08:20",
+        "photo": "kingfisher-reed",
+        "line": "The river wakes up and starts to hunt."
+      },
+      {
+        "time": "12:10",
+        "photo": "eagle-reflection",
+        "line": "Hard light, still water. Most things have the sense to hide."
+      },
+      {
+        "time": "16:20",
+        "photo": "tiger-wading",
+        "line": "Too hot for patience. She walks in up to the shoulder."
+      },
+      {
+        "time": "18:45",
+        "photo": "cranes",
+        "line": "Everyone goes home at once, loudly."
+      },
+      {
+        "time": "23:30",
+        "photo": "leopard-dark",
+        "line": "And somebody else’s day begins."
+      }
+    ]
   }
 }

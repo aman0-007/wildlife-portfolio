@@ -1,12 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Lenis from 'lenis';
-import { useLocation, useNavigate } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { AnimatePresence } from 'framer-motion';
 import type { Photo } from '@/data/types';
 import { useMedia } from '@/hooks';
+import { findPhoto, gallery } from '@/lib/content';
 import { Lightbox } from './Lightbox';
 
-export type SectionId = 'top' | 'work' | 'wild' | 'stories' | 'about' | 'map' | 'recognition' | 'contact';
+export type SectionId = 'top' | 'work' | 'wild' | 'stories' | 'day' | 'about' | 'map' | 'recognition' | 'contact';
 
 interface Exhibition {
   /** Opens the lightbox on photos[index]. */
@@ -17,9 +18,18 @@ interface Exhibition {
   /** Place selected on the map. */
   place: string | null;
   setPlace: (id: string | null) => void;
-  /** Photograph a visitor asked to license. */
-  licence: string | null;
-  setLicence: (id: string | null) => void;
+  /** Photographs a visitor wants to ask about. */
+  licence: string[] | null;
+  setLicence: (ids: string[] | null) => void;
+  /** Photographs a visitor has set aside. */
+  shortlist: string[];
+  toggleShort: (id: string) => void;
+  scrollTo: (target: HTMLElement | number, instant?: boolean) => void;
+}
+
+const SHORTLIST = 'wildlife-shortlist';
+function readShortlist(): string[] {
+  try { const v = JSON.parse(localStorage.getItem(SHORTLIST) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
 }
 
 const Context = createContext<Exhibition | null>(null);
@@ -27,11 +37,20 @@ export const useExhibition = () => useContext(Context)!;
 
 export function ExhibitionProvider({ children }: { children: ReactNode }) {
   const lenis = useRef<Lenis | null>(null);
-  const [box, setBox] = useState<{ photos: Photo[]; index: number } | null>(null);
   const [place, setPlace] = useState<string | null>(null);
-  const [licence, setLicence] = useState<string | null>(null);
+  const [licence, setLicence] = useState<string[] | null>(null);
+  const [shortlist, setShortlist] = useState<string[]>(readShortlist);
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  // The open photograph is part of the address, so it can be shared and the back button closes it
+  const [query] = useSearchParams();
+  const id = query.get('photo');
+  const set = useRef<Photo[]>([]);
+  const pushed = useRef(false);
+  const opener = useRef<HTMLElement | null>(null);
+  const shown = id ? findPhoto(id) : undefined;
+  const photos = !shown ? [] : set.current.includes(shown) ? set.current : gallery.includes(shown) ? gallery : [shown];
+  const box = !!shown;
   const reduced = useMedia('(prefers-reduced-motion: reduce)');
 
   useEffect(() => {
@@ -65,21 +84,29 @@ export function ExhibitionProvider({ children }: { children: ReactNode }) {
   }, [navigate, pathname, scrollTo]);
 
   const jumpTop = useCallback(() => scrollTo(0, true), [scrollTo]);
-  const open = useCallback((photos: Photo[], index: number) => setBox({ photos, index }), []);
+  const show = useCallback((photo: Photo | null, replace: boolean) => {
+    const q = new URLSearchParams(window.location.hash ? '' : window.location.search);
+    if (photo) q.set('photo', photo.id); else q.delete('photo');
+    navigate({ search: q.toString() }, { replace, state });
+  }, [navigate, state]);
+  const open = useCallback((photos: Photo[], index: number) => { opener.current = document.activeElement as HTMLElement | null; set.current = photos; pushed.current = true; show(photos[index], false); }, [show]);
+  const close = useCallback(() => { if (pushed.current) { pushed.current = false; navigate(-1); } else show(null, true); }, [navigate, show]);
+  const toggleShort = useCallback((id: string) => setShortlist((s) => {
+    const next = s.includes(id) ? s.filter((x) => x !== id) : [...s, id];
+    try { localStorage.setItem(SHORTLIST, JSON.stringify(next)); } catch { /* kept until the page closes */ }
+    return next;
+  }), []);
 
   const value = useMemo(
-    () => ({ open, goTo, jumpTop, place, setPlace, licence, setLicence }),
-    [open, goTo, jumpTop, place, licence],
+    () => ({ open, goTo, jumpTop, place, setPlace, licence, setLicence, shortlist, toggleShort, scrollTo }),
+    [open, goTo, jumpTop, place, licence, shortlist, toggleShort, scrollTo],
   );
 
   return (
     <Context.Provider value={value}>
-      <div inert={!!box}>{children}</div>
+      <div inert={box}>{children}</div>
       <AnimatePresence>
-        {box && (
-          <Lightbox key="lightbox" photos={box.photos} index={box.index}
-            onMove={(index) => setBox((b) => b && { ...b, index })} onClose={() => setBox(null)} />
-        )}
+        {shown && <Lightbox key="lightbox" opener={opener} photos={photos} index={photos.indexOf(shown)} onMove={(index) => show(photos[index], true)} onClose={close} />}
       </AnimatePresence>
     </Context.Provider>
   );
