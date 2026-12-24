@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { Photo } from '@/data/types';
 import { site } from '@/data/site';
-import { placeLabel, placeOf } from '@/lib/content';
+import { isPrint, placeLabel, placeOf } from '@/lib/content';
 import { imageFor } from '@/lib/image';
 import { useExhibition } from './Exhibition';
 import { ArrowLeft, ArrowRight, Close, Pause, Play } from './Icons';
@@ -17,7 +17,7 @@ const slide = {
 };
 
 export function Lightbox({ photos, index, opener, onMove, onClose }: Props) {
-  const { goTo, setPlace, setLicence, shortlist, toggleShort } = useExhibition();
+  const { goTo, setPlace, setEnquiry, setHung, shortlist, toggleShort } = useExhibition();
   const [playing, setPlaying] = useState(false);
   const [zoom, setZoom] = useState(false);
   const [shared, setShared] = useState('');
@@ -147,7 +147,8 @@ export function Lightbox({ photos, index, opener, onMove, onClose }: Props) {
         </div>
         <div className="flex flex-wrap items-center gap-x-5 whitespace-nowrap text-sm md:grid md:grid-cols-[auto_auto] md:content-start md:justify-items-start md:gap-x-8">
           {place && <button type="button" className="link" onClick={() => leave(() => { setPlace(place.id); goTo('map'); })}>Find on the map</button>}
-          <button type="button" className="link" onClick={() => leave(() => { setLicence([photo.id]); goTo('contact'); })}>License or buy a print</button>
+          <button type="button" className="link" onClick={() => leave(() => { setEnquiry({ photos: [photo.id] }); goTo('contact'); })}>License this photo</button>
+          {isPrint(photo) && <button type="button" className="link" onClick={() => leave(() => { setHung(photo.id); goTo('wall'); })}>See it on a wall</button>}
           <button type="button" className="link" aria-pressed={shortlist.includes(photo.id)} onClick={() => toggleShort(photo.id)}>{shortlist.includes(photo.id) ? 'On your shortlist' : 'Add to shortlist'}</button>
           <button type="button" className="link" onClick={() => void share()}><span aria-live="polite">{shared || 'Share'}</span></button>
           {photos.length > 1 && (

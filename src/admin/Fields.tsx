@@ -170,6 +170,7 @@ function Input({ field, value, onChange, path }: { field: Field; path: string; v
     case 'paragraphs': return <Label id={id} field={field}><Paragraphs id={id} value={value} onChange={onChange} /></Label>;
     case 'number': return <Label id={id} field={field}><NumberInput id={id} value={value} onChange={onChange} /></Label>;
     case 'color': return <Label id={id} field={field}><span className="flex gap-3"><input type="color" aria-label={`${field.label}, picker`} className="h-11 w-16" value={/^#[0-9a-f]{6}$/i.test(value) ? value : '#000000'} onChange={(e) => onChange(e.target.value)} /><input id={id} className="a-input max-w-[8rem]" value={value} onChange={(e) => onChange(e.target.value)} /></span></Label>;
+    case 'date': return <Label id={id} field={field}><input id={id} type="date" className="a-input max-w-[12rem]" value={value ?? ''} onChange={(e) => onChange(e.target.value)} /></Label>;
     case 'toggle': return <div><label className="flex min-h-11 items-center gap-3 font-medium"><input type="checkbox" className="size-5 accent-clay" checked={!!value} onChange={(e) => onChange(field.key === 'unlisted' ? e.target.checked || undefined : e.target.checked)} />{field.label}</label>{field.help && <p className="text-sm text-stone">{field.help}</p>}</div>;
     case 'select': return <Label id={id} field={field}><select id={id} className="a-input" value={value ?? ''} onChange={(e) => (field.none ? optional(e.target.value) : onChange(e.target.value))}>{(field.none || !value) && <option value="">{field.none ?? 'Choose one'}</option>}{field.options(content).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>{field.adds && <button type="button" className="a-link" onClick={() => create(field.adds!)}>Add a new {field.adds === 'species' ? 'room' : 'place'}</button>}</Label>;
     case 'checks': return <Label field={field}><div className="flex flex-wrap gap-x-6">{field.options(content).map((o) => <label key={o.value} className="flex min-h-11 items-center gap-2"><input type="checkbox" className="size-5 accent-clay" checked={value.includes(o.value)} onChange={(e) => onChange(e.target.checked ? [...value, o.value] : value.filter((x: string) => x !== o.value))} />{o.label}</label>)}</div></Label>;
@@ -181,11 +182,18 @@ function Input({ field, value, onChange, path }: { field: Field; path: string; v
         {(value as [number, number][]).map((pair, i) => <div key={i} className="mb-2 flex items-center gap-3">{[0, 1].map((n) => <span key={n} className="flex items-center gap-3">{n === 1 && 'to'}<NumberInput label={n ? 'Until' : 'From'} value={pair[n]} onChange={(v) => onChange(value.map((p: number[], k: number) => (k === i ? p.map((x, m) => (m === n ? Math.min(24, Math.max(0, v || 0)) : x)) : p)))} /></span>)}<button type="button" className="a-icon" aria-label="Remove these hours" onClick={() => onChange(value.filter((_: unknown, k: number) => k !== i))}><Close /></button></div>)}
         <button type="button" className="a-link" onClick={() => onChange([...value, [18, 21]])}>Add hours</button>
       </Label>);
-    case 'list': return (
+    case 'list': {
+      const list: Obj[] = field.rows ? field.rows.map((_, i) => value[i] ?? field.blank(content)) : value;
+      return (
       <Label field={field}>
-        <ul className="space-y-3">{(value as Obj[]).map((item, i) => <li key={i} className="flex items-start gap-3 border-t border-ink/15 pt-3"><div className="grid min-w-0 flex-1 gap-3"><Form fields={field.fields} value={item} onChange={(v) => onChange(value.map((x: Obj, k: number) => (k === i ? v : x)))} bare /></div><Order at={i} count={value.length} what={`${field.item} ${i + 1}`} onMove={(to) => onChange(move(value, i, to))} onRemove={() => onChange(value.filter((_: Obj, k: number) => k !== i))} /></li>)}</ul>
-        <button type="button" className="a-link" onClick={() => onChange([...value, field.blank(content)])}>Add {field.item}</button>
+        <ul className="space-y-3">{list.map((item, i) => (
+          <li key={i} data-path={`${path}.${i}`} className="flex scroll-mt-16 items-start gap-3 border-t border-ink/15 pt-3">
+            <div className="grid min-w-0 flex-1 gap-3">{field.rows && <h3 className="text-xl">{field.rows[i]}</h3>}<Form fields={field.fields} value={item} onChange={(v) => onChange(list.map((x, k) => (k === i ? v : x)))} bare /></div>
+            {!field.rows && <Order at={i} count={list.length} what={`${field.item} ${i + 1}`} onMove={(to) => onChange(move(list, i, to))} onRemove={() => onChange(list.filter((_, k) => k !== i))} />}
+          </li>))}</ul>
+        {!field.rows && <button type="button" className="a-link" onClick={() => onChange([...list, field.blank(content)])}>Add {field.item}</button>}
       </Label>);
+    }
   }
 }
 

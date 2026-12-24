@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { applyDraft } from '@/lib/preview';
 
-const NAMES: Record<string, string> = { photos: 'Edit photograph', stories: 'Edit story', species: 'Edit species room', locations: 'Edit location', achievements: 'Edit achievement', categories: 'Edit category', site: 'Edit' };
+const NAMES: Record<string, string> = { photos: 'Edit photograph', stories: 'Edit story', species: 'Edit species room', locations: 'Edit location', achievements: 'Edit achievement', categories: 'Edit category', trips: 'Edit trip', site: 'Edit' };
 
 /** What a click at this point edits. Links and buttons that are nearer keep working. */
 function targetAt(x: number, y: number) {

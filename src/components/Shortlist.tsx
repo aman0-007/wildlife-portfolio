@@ -7,7 +7,7 @@ import { PhotoFrame } from './PhotoFrame';
 
 /** Photographs a visitor has set aside, kept in their browser, to ask about in one message. */
 export function Shortlist() {
-  const { shortlist, toggleShort, open, goTo, setLicence } = useExhibition();
+  const { shortlist, toggleShort, open, goTo, setEnquiry } = useExhibition();
   const [shown, setShown] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -41,7 +41,7 @@ export function Shortlist() {
                 </li>
               ))}
             </ul>
-            <button type="button" className="link mt-3" onClick={() => { setShown(false); setLicence(photos.map((p) => p.id)); goTo('contact'); }}>Ask about {photos.length > 1 ? 'these photographs' : 'this photograph'} <ArrowRight /></button>
+            <button type="button" className="link mt-3" onClick={() => { setShown(false); setEnquiry({ photos: photos.map((p) => p.id) }); goTo('contact'); }}>Ask about {photos.length > 1 ? 'these photographs' : 'this photograph'} <ArrowRight /></button>
           </motion.div>
         )}
       </AnimatePresence>

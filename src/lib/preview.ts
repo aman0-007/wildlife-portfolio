@@ -45,7 +45,7 @@ export function applyDraft(next: PreviewData) {
   for (const key of Object.keys(next.content) as (keyof Content)[]) {
     const now = preview.content[key] as unknown;
     if (Array.isArray(now)) now.splice(0, now.length, ...(next.content[key] as unknown[]));
-    else Object.assign(now as object, next.content[key]);
+    else if (now) Object.assign(now as object, next.content[key]);
   }
   preview.images = next.images;
   version++;

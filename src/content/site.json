@@ -80,7 +80,11 @@
     "recognition": "Achievements and recognition",
     "contact": "Write to me",
     "footer": "No baiting, no calls, no crowding.",
-    "day": "One day, if you stay for all of it"
+    "day": "One day, if you stay for all of it",
+    "wall": "On your wall",
+    "wallLine": "Hang one before you ask for it. Everything here is drawn to scale.",
+    "year": "The year ahead",
+    "yearLine": "Turn the year to see who is awake, and where I will be."
   },
   "day": {
     "moments": [
@@ -113,6 +117,163 @@
         "time": "23:30",
         "photo": "leopard-dark",
         "line": "And somebody else’s day begins."
+      }
+    ]
+  },
+  "prints": {
+    "photos": [],
+    "note": "Every print is made to order and signed. Tell me about the room and I will help you choose the paper.",
+    "sizes": [
+      {
+        "long": 40,
+        "price": ""
+      },
+      {
+        "long": 60,
+        "price": ""
+      },
+      {
+        "long": 90,
+        "price": ""
+      },
+      {
+        "long": 120,
+        "price": ""
+      },
+      {
+        "long": 150,
+        "price": ""
+      }
+    ],
+    "frames": [
+      {
+        "name": "Black ash",
+        "color": "#1b1a18",
+        "mount": true,
+        "bare": false
+      },
+      {
+        "name": "Oak",
+        "color": "#b48a5a",
+        "mount": true,
+        "bare": false
+      },
+      {
+        "name": "White",
+        "color": "#f4f1ea",
+        "mount": true,
+        "bare": false
+      },
+      {
+        "name": "Unframed",
+        "color": "#d9d6cf",
+        "mount": false,
+        "bare": true
+      }
+    ],
+    "walls": [
+      {
+        "name": "Chalk",
+        "color": "#e4dfd3"
+      },
+      {
+        "name": "Clay",
+        "color": "#b98d6f"
+      },
+      {
+        "name": "Lichen",
+        "color": "#8b9379"
+      },
+      {
+        "name": "Forest",
+        "color": "#2c3d32"
+      },
+      {
+        "name": "Night",
+        "color": "#23262b"
+      }
+    ]
+  },
+  "year": {
+    "months": [
+      {
+        "photo": "kingfisher-winter",
+        "line": "Bare branches and low sun. The river birds have nowhere left to hide.",
+        "species": [
+          "kingfishers"
+        ]
+      },
+      {
+        "photo": "owl-snowy",
+        "line": "The deep cold. White birds on white ground, and very short days.",
+        "species": [
+          "owls"
+        ]
+      },
+      {
+        "photo": "tiger-wading",
+        "line": "The heat arrives and the water shrinks. Everything comes to drink, including her.",
+        "species": [
+          "tigers",
+          "leopards"
+        ]
+      },
+      {
+        "photo": "owl-owlet",
+        "line": "Eyes open, feathers later. The first owlets climb out to look around.",
+        "species": [
+          "owls"
+        ]
+      },
+      {
+        "photo": "fox-kit",
+        "line": "The meadow is taller than the foxes. Long evenings, no hurry.",
+        "species": []
+      },
+      {
+        "photo": "deer-fawn",
+        "line": "Fawns lie still and hope. I stay on the path, and use the long lens.",
+        "species": [
+          "deer"
+        ]
+      },
+      {
+        "photo": "butterfly-tiger",
+        "line": "Noon belongs to the small ones. I spend it on my knees.",
+        "species": [
+          "butterflies"
+        ]
+      },
+      {
+        "photo": "elephant-herd",
+        "line": "The lake draws back, the grass comes up, and the herds gather.",
+        "species": [
+          "elephants"
+        ]
+      },
+      {
+        "photo": "deer-call",
+        "line": "The rut. You hear them long before you see them.",
+        "species": [
+          "deer"
+        ]
+      },
+      {
+        "photo": "cranes",
+        "line": "The cranes come down to the steppe at dusk, thousands at a time.",
+        "species": []
+      },
+      {
+        "photo": "owl-autumn",
+        "line": "The leaves turn the same colour as the owl. Bring patience.",
+        "species": [
+          "owls"
+        ]
+      },
+      {
+        "photo": "fox-snow",
+        "line": "Short light, long shadows. The best month to look for tracks.",
+        "species": []
       }
     ]
   }

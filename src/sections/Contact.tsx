@@ -4,6 +4,8 @@ import { site } from '@/data/site';
 import { useExhibition } from '@/components/Exhibition';
 import { ArrowRight, Close } from '@/components/Icons';
 import { PhotoFrame } from '@/components/PhotoFrame';
+import { trips } from '@/data/trips';
+import { isNow, span, upcoming } from '@/lib/dates';
 import { edit } from '@/lib/preview';
 import { findPhoto, findPhotos, gallery } from '@/lib/content';
 
@@ -11,11 +13,12 @@ const kinds = [
   { id: 'collaboration', label: 'Collaboration', prompt: 'What would you like to make together?' },
   { id: 'assignment', label: 'Assignment', prompt: 'What is the story, and who is it for?' },
   { id: 'licensing', label: 'Licence or print', prompt: 'Where will it appear, or hang? Sizes and dates help.' },
+  { id: 'trip', label: 'Join a trip', prompt: 'Have you photographed wildlife before? What do you hope to see?' },
   { id: 'other', label: 'Something else', prompt: 'What is on your mind?' },
 ] as const;
 type Kind = (typeof kinds)[number]['id'];
 
-const empty = { kind: 'collaboration' as Kind, name: '', email: '', photos: [] as string[], use: 'Editorial', where: '', when: '', message: '' };
+const empty = { kind: 'collaboration' as Kind, name: '', email: '', photos: [] as string[], print: '', trip: '', use: 'Editorial', where: '', when: '', message: '' };
 type Values = typeof empty;
 type Errors = Partial<Record<keyof Values, string>>;
 const DRAFT = 'enquiry-draft-2';
@@ -26,7 +29,8 @@ function readDraft(): Values {
 
 function letter(v: Values) {
   const extra = v.kind === 'licensing'
-    ? [...findPhotos(v.photos).map((p) => `Photograph: ${p.title} (${p.id})`), `Use: ${v.use}`]
+    ? [...findPhotos(v.photos).map((p) => `Photograph: ${p.title} (${p.id})`), v.print && `Print: ${v.print}`, `Use: ${v.use}`]
+    : v.kind === 'trip' ? [trips.filter((t) => t.slug === v.trip).map((t) => `Trip: ${t.title}, ${span(t)}`)[0]]
     : v.kind === 'assignment' ? [v.where && `Where: ${v.where}`, v.when && `When: ${v.when}`] : [];
   return {
     subject: `${kinds.find((k) => k.id === v.kind)!.label} enquiry from ${v.name}`,
@@ -45,7 +49,8 @@ function Field({ id, label, error, children, className = '' }: { id: string; lab
 }
 
 export function Contact() {
-  const { licence, setLicence } = useExhibition();
+  const { enquiry, setEnquiry } = useExhibition();
+  const joinable = upcoming(trips).filter((t) => t.access === 'open' && !isNow(t));
   const [v, setV] = useState<Values>(readDraft);
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<'edit' | 'sending' | 'sent' | 'compose' | 'error'>('edit');
@@ -57,14 +62,15 @@ export function Contact() {
 
   useEffect(() => { try { sessionStorage.setItem(DRAFT, JSON.stringify(v)); } catch { /* private mode */ } }, [v]);
   useEffect(() => {
-    if (!licence) return;
-    setV((s) => ({ ...s, kind: 'licensing', photos: licence }));
+    if (!enquiry) return;
+    const { photos, print = '', trip } = enquiry;
+    setV((s) => (trip ? { ...s, kind: 'trip', trip } : { ...s, kind: 'licensing', photos: photos ?? [], print, use: print ? 'Print for my wall' : s.use }));
     setState('edit');
-    setLicence(null);
-  }, [licence, setLicence]);
+    setEnquiry(null);
+  }, [enquiry, setEnquiry]);
 
   const set = <K extends keyof Values>(key: K, value: Values[K]) => { setV((s) => ({ ...s, [key]: value })); setErrors((e) => ({ ...e, [key]: undefined })); };
-  const bind = (key: 'name' | 'email' | 'where' | 'when' | 'message' | 'use') => ({
+  const bind = (key: 'name' | 'email' | 'where' | 'when' | 'message' | 'use' | 'trip') => ({
     id: `enquiry-${key}`, name: key, value: v[key], className: 'field',
     'aria-invalid': !!errors[key], 'aria-describedby': errors[key] ? `enquiry-${key}-error` : undefined,
     onChange: (e: { target: { value: string } }) => set(key, e.target.value),
@@ -76,6 +82,7 @@ export function Contact() {
     if (!v.name.trim()) found.name = 'Please add your name.';
     if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) found.email = 'Please add an email address I can reply to.';
     if (v.kind === 'licensing' && !wanted.length) found.photos = 'Please choose a photograph.';
+    if (v.kind === 'trip' && !joinable.some((t) => t.slug === v.trip)) found.trip = 'Please choose a trip.';
     if (v.message.trim().length < 10) found.message = 'A sentence or two will help me answer well.';
     setErrors(found);
     const first = Object.keys(found)[0];
@@ -126,7 +133,7 @@ export function Contact() {
               <fieldset>
                 <legend className="text-[0.95rem] text-bone/85">This is about</legend>
                 <div className="mt-1 flex flex-wrap gap-x-7">
-                  {kinds.map((k) => (
+                  {kinds.filter((k) => k.id !== 'trip' || joinable.length).map((k) => (
                     <label key={k.id} className={`relative flex min-h-11 cursor-pointer items-center font-display text-xl transition-opacity sm:text-2xl ${v.kind === k.id ? '' : 'opacity-70 hover:opacity-100'} has-focus-visible:outline-2 has-focus-visible:outline-lichen`}>
                       <input id={`enquiry-kind-${k.id}`} type="radio" name="kind" className="sr-only" checked={v.kind === k.id} onChange={() => set('kind', k.id)} />{k.label}
                       {v.kind === k.id && <motion.span layoutId="kind-mark" className="absolute inset-x-0 bottom-1 h-[2px] bg-lichen" transition={{ duration: 0.5, ease: [0.22, 0.8, 0.24, 1] }} />}
@@ -148,6 +155,7 @@ export function Contact() {
                       ))}
                     </ul>
                   )}
+                  {v.print && <p className="mb-5 flex items-center gap-3">As a print: {v.print}<button type="button" aria-label="Not as this print" onClick={() => set('print', '')} className="grid size-9 place-items-center hover:text-lichen"><Close /></button></p>}
                   <div className="grid gap-7 sm:grid-cols-2">
                     <Field id="enquiry-photos" label={wanted.length ? 'Add another photograph' : 'Photograph'} error={errors.photos}>
                       <select id="enquiry-photos" className="field" value="" aria-invalid={!!errors.photos} aria-describedby={errors.photos ? 'enquiry-photos-error' : undefined} onChange={(e) => set('photos', [...v.photos, e.target.value])}>
@@ -157,6 +165,7 @@ export function Contact() {
                   </div>
                 </div>
               )}
+              {v.kind === 'trip' && <Field id="enquiry-trip" label="Which one" error={errors.trip}><select {...bind('trip')}><option value="">Choose one</option>{joinable.map((t) => <option key={t.slug} value={t.slug}>{t.title}, {span(t)}</option>)}</select></Field>}
               {v.kind === 'assignment' && (
                 <div className="grid gap-7 sm:grid-cols-2">
                   <Field id="enquiry-where" label="Where (if you know)"><input {...bind('where')} /></Field>

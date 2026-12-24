@@ -94,6 +94,21 @@ export interface Achievement {
   url?: string;
 }
 
+export interface Trip {
+  slug: string;
+  title: string;
+  kind: 'Workshop' | 'Trip' | 'Assignment' | 'Exhibition';
+  location: string;
+  /** First and last day, as 2027-02-08. A trip leaves the site by itself once it is over. */
+  from: string;
+  to: string;
+  photo?: string;
+  note: string;
+  price: string;
+  /** Whether visitors can ask to join. */
+  access: 'open' | 'full' | 'private';
+}
+
 export interface Site {
   name: string;
   tagline: string;
@@ -105,7 +120,18 @@ export interface Site {
   contactPhoto: string;
   /** The section that runs through one day. Times are on a 24-hour clock, such as 05:50. */
   day: { moments: { time: string; photo: string; line: string }[] };
-  headings: Record<'explore' | 'work' | 'workLine' | 'stories' | 'storiesLine' | 'day' | 'philosophy' | 'favourites' | 'map' | 'recognition' | 'contact' | 'footer', string>;
+  /** The room where visitors try a print. Sizes are the long side of the photograph, in centimetres. */
+  prints: {
+    /** Photographs offered as prints. Empty means the whole gallery. */
+    photos: string[];
+    note: string;
+    sizes: { long: number; price: string }[];
+    frames: { name: string; color: string; mount: boolean; bare: boolean }[];
+    walls: { name: string; color: string }[];
+  };
+  /** What each month is like, January first. */
+  year: { months: { photo: string; line: string; species: string[] }[] };
+  headings: Record<'explore' | 'work' | 'workLine' | 'stories' | 'storiesLine' | 'wall' | 'wallLine' | 'year' | 'yearLine' | 'day' | 'philosophy' | 'favourites' | 'map' | 'recognition' | 'contact' | 'footer', string>;
   about: {
     portrait: string;
     greeting: string;
@@ -133,4 +159,5 @@ export interface Content {
   stories: Story[];
   locations: Place[];
   achievements: Achievement[];
+  trips: Trip[];
 }

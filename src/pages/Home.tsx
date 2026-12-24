@@ -13,6 +13,9 @@ import { Day } from '@/sections/Day';
 import { Hero } from '@/sections/Hero';
 import { Recognition } from '@/sections/Recognition';
 import { Stories } from '@/sections/Stories';
+import { hasWall } from '@/lib/content';
+import { Wall } from '@/sections/Wall';
+import { Year } from '@/sections/Year';
 import { Wild } from '@/sections/Wild';
 import { Work } from '@/sections/Work';
 import { WorldMap } from '@/sections/WorldMap';
@@ -35,11 +38,13 @@ export function Home({ back }: { back: boolean }) {
     <main id="main" tabIndex={-1} className="outline-none">
       <script type="application/ld+json">{JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: site.name, jobTitle: 'Wildlife and nature photographer', description: site.seo.description })}</script>
       <Hero /><Work />
+      {hasWall() && <Wall />}
       {species.length > 0 && <Wild />}
       {stories.length > 0 && <Stories />}
       <Day />
       <About />
       {places.length > 0 && <WorldMap />}
+      {site.year.months.length > 0 && <Year />}
       {achievements.length > 0 && <Recognition />}
       <Contact />
     </main>

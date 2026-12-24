@@ -1,4 +1,5 @@
-import type { Content } from '@/data/types';
+import { isDate, span, today } from '@/lib/dates';
+import type { Content, Trip } from '@/data/types';
 import { usedBy } from '@/lib/validate';
 import { freeId } from './draft';
 import { Form, Order, Thumb, useAdmin } from './Fields';
@@ -18,7 +19,7 @@ export function ListSection({ name, items, onChange, open, onOpen, onAdd }: { na
         {items.map((x, i) => (
           <li key={def.id ? x[def.id] : i} className={`flex items-center gap-4 border-t border-ink/15 last:border-b ${open === i ? 'text-clay' : ''}`}>
             <button type="button" aria-pressed={open === i} className="flex min-w-0 flex-1 items-center gap-4 py-2.5 text-left hover:text-clay" onClick={() => onOpen(i)}>
-              {def.photo && <Thumb id={x[def.photo]} className="aspect-[4/3] w-20 shrink-0" />}<span className="min-w-0"><span className="block truncate font-display text-xl">{x[def.name] || 'Unnamed'}</span>{(x.year || x.country || x.date) && <span className="text-sm text-stone">{x.year ?? x.country ?? x.date}</span>}</span>
+              {def.photo && <Thumb id={x[def.photo]} className="aspect-[4/3] w-20 shrink-0" />}<span className="min-w-0"><span className="block truncate font-display text-xl">{x[def.name] || 'Unnamed'}</span>{(x.year || x.country || x.date || x.from) && <span className="text-sm text-stone">{x.from ? (isDate(x.from) && isDate(x.to) ? `${span(x as Trip)}${x.to < today() ? ', over' : ''}` : 'Needs dates') : (x.year ?? x.country ?? x.date)}</span>}</span>
             </button>
             <Order at={i} count={items.length} what={x[def.name]} onMove={(to) => { const n = [...items]; n.splice(to, 0, ...n.splice(i, 1)); onChange(n); }} />
           </li>

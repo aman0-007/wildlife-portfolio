@@ -4,7 +4,7 @@ import { lists, paths, siteGroups, type ListName } from './schema';
 type Obj = Record<string, any>;
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const at = (o: Obj, path: string) => path.split('.').reduce<any>((v, k) => v?.[k], o);
-const NOUN: Record<string, string> = { photos: 'photograph', stories: 'story', species: 'room', locations: 'place', achievements: 'achievement', categories: 'category' };
+const NOUN: Record<string, string> = { photos: 'photograph', stories: 'story', species: 'room', locations: 'place', achievements: 'achievement', trips: 'trip', categories: 'category' };
 
 /** What differs from the published site, in words. */
 export function describe(before: Content, after: Content): string[] {

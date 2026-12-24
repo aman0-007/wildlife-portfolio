@@ -5,21 +5,22 @@ import type { Content, Photo } from '@/data/types';
 import { useSeo } from '@/hooks';
 import { imageFor, isPrepared } from '@/lib/image';
 import { FRAME_NAME, PREVIEW_KEY, type PreviewData } from '@/lib/preview';
+import { isDate } from '@/lib/dates';
 import { validate } from '@/lib/validate';
 import { describe, message } from './changes';
 import { clearDraft, freeId, imageName, loadDraft, readImage, saveDraft, type Upload } from './draft';
 import { Admin, Dialog, Form } from './Fields';
-import { Conflict, github, GitHubError, liveCommit, REPO, type Snapshot, type Version } from './github';
+import { complete, Conflict, github, GitHubError, liveCommit, REPO, type Snapshot, type Version } from './github';
 import { EntryForm, ListSection, newEntry } from './ListSection';
 import { PhotoForm, PhotosSection } from './PhotosSection';
 import { groupOf, lists, siteGroups, type ListName } from './schema';
 import { forgetKey, savedKey, SignIn } from './SignIn';
 
-type View = 'website' | keyof Content | 'history';
+type View = 'website' | 'prints' | keyof Content | 'history';
 /** The entry whose form is open. For texts, the index is the group. */
 interface Target { section: keyof Content; index: number; field?: string }
 const NAV: { id: View; label: string }[] = [
-  { id: 'website', label: 'Website' }, { id: 'photos', label: 'Photographs' }, { id: 'stories', label: 'Stories' }, { id: 'species', label: 'Species rooms' },
+  { id: 'website', label: 'Website' }, { id: 'photos', label: 'Photographs' }, { id: 'prints', label: 'Prints' }, { id: 'trips', label: 'Calendar' }, { id: 'stories', label: 'Stories' }, { id: 'species', label: 'Species rooms' },
   { id: 'locations', label: 'Places' }, { id: 'achievements', label: 'Achievements' }, { id: 'site', label: 'Texts' }, { id: 'history', label: 'History' },
 ];
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -41,6 +42,7 @@ export default function AdminPage() {
   return key ? <Room key={key} token={key} onSignOut={out} /> : <SignIn onDone={setKey} notice={notice} />;
 }
 
+const HEX = /^#[0-9a-f]{6}$/i;
 /** Leaves out entries that are too unfinished to draw. */
 function showable(c: Content): Content {
   const has = new Set(c.photos.map((p) => p.id));
@@ -49,7 +51,8 @@ function showable(c: Content): Content {
     species: c.species.filter((s) => has.has(s.cover)),
     stories: c.stories.filter((s) => has.has(s.cover)),
     locations: c.locations.filter((l) => l.name && Math.abs(l.lat) <= 90 && Math.abs(l.lon) <= 180),
-    site: { ...c.site, day: { moments: c.site.day.moments.filter((m) => /^\d{1,2}:\d\d$/.test(m.time)) } },
+    trips: c.trips.filter((t) => isDate(t.from) && isDate(t.to) && t.to >= t.from),
+    site: { ...c.site, prints: { ...c.site.prints, sizes: c.site.prints.sizes.filter((x) => x.long >= 10), frames: c.site.prints.frames.filter((x) => HEX.test(x.color)), walls: c.site.prints.walls.filter((x) => HEX.test(x.color)) }, day: { moments: c.site.day.moments.filter((m) => /^\d{1,2}:\d\d$/.test(m.time)) } },
   };
 }
 
@@ -82,7 +85,7 @@ function Room({ token, onSignOut }: { token: string; onSignOut: (why?: string) =
       const [snap, draft] = await Promise.all([api.load(), keepDraft ? loadDraft() : undefined]);
       setBase(snap);
       const kept = draft && !same(draft.content, snap.content) ? draft : undefined;
-      if (kept) { kept.content.site.day ??= { moments: [] }; kept.content.site.headings.day ??= ''; }
+      if (kept) complete(kept.content, snap.content);
       setUploads(new Map(kept?.images.map(([n, u]) => [n, { ...u, url: URL.createObjectURL(u.blob) }])));
       setContent(kept?.content ?? snap.content);
       setPast([]); setFuture([]);
@@ -315,9 +318,11 @@ function Room({ token, onSignOut }: { token: string; onSignOut: (why?: string) =
               <fieldset disabled={busy} className="min-w-0 px-4 py-6 sm:px-6 lg:py-8">
                 {view === 'photos' && <PhotosSection photos={content.photos} open={target?.section === 'photos' ? target.index : undefined} unfinished={unfinished} onCategories={() => go('categories')} onOpen={(index) => show({ section: 'photos', index })}
                   onChange={(v, say) => { const id = target?.section === 'photos' ? content.photos[target.index]?.id : ''; update('photos', v); if (id) { const at = v.findIndex((p) => p.id === id); setTarget(at < 0 ? null : { section: 'photos', index: at }); } if (say) setToast({ text: `${say}.`, undo: true }); }} />}
+                {view === 'prints' && <div className="max-w-3xl"><h1 className="t-md">Prints</h1><p className="mb-6 mt-1 text-stone">What visitors can choose from when they hang a photograph on the wall.</p><Form fields={siteGroups[groupOf('prints')].fields} value={content.site} onChange={(v) => update('site', v, 'prints')} /></div>}
+                {view === 'trips' && <p className="mb-5 max-w-3xl">Trips leave the website the day after they end. The photograph and line for each month are under <button type="button" className="a-link" onClick={() => show({ section: 'site', index: groupOf('year'), field: 'year.months' })}>the twelve months</button>.</p>}
                 {view === 'site' && <div className="max-w-3xl"><h1 className="t-md">Texts</h1><ul className="mt-5">{siteGroups.map((g, index) => <li key={g.title} className="border-t border-ink/15 last:border-b"><button type="button" onClick={() => show({ section: 'site', index })} className={`block w-full py-3 text-left hover:text-clay ${target?.section === 'site' && target.index === index ? 'text-clay' : ''}`}><span className="block font-display text-xl">{g.title}</span><span className="text-sm text-stone">{g.about}</span></button></li>)}</ul></div>}
                 {view in lists && <ListSection key={view} name={view as ListName} items={content[view as ListName]} open={target?.section === view ? target.index : undefined} onOpen={(index) => show({ section: view as ListName, index })} onAdd={() => { add(view as ListName); setCameFrom(null); }} onChange={(v) => { update(view as ListName, v as never); setTarget(null); }} />}
-                {view === 'history' && <History api={api} onPick={async (v) => { const old = await api.load(v.sha); setTarget(null); change(old.content, 'history'); }} />}
+                {view === 'history' && <History api={api} onPick={async (v) => { const old = await api.load(v.sha, latest.current!); setTarget(null); change(old.content, 'history'); }} />}
               </fieldset>
             )}
           </main>

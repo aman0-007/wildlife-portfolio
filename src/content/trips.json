@@ -1,0 +1,50 @@
+[
+  {
+    "slug": "tigers-at-the-water",
+    "title": "Tigers at the water",
+    "kind": "Workshop",
+    "location": "kanha",
+    "from": "2027-03-14",
+    "to": "2027-03-20",
+    "photo": "tiger-wading",
+    "note": "Six mornings and evenings by the water, with four photographers at most. We look at the pictures together after lunch.",
+    "price": "",
+    "access": "open"
+  },
+  {
+    "slug": "the-gathering",
+    "title": "The gathering",
+    "kind": "Trip",
+    "location": "minneriya",
+    "from": "2027-08-09",
+    "to": "2027-08-16",
+    "photo": "elephant-herd",
+    "note": "A week beside the largest meeting of Asian elephants, from one slow jeep.",
+    "price": "",
+    "access": "open"
+  },
+  {
+    "slug": "the-rut",
+    "title": "A week with the rut",
+    "kind": "Assignment",
+    "location": "richmond",
+    "from": "2027-09-27",
+    "to": "2027-10-03",
+    "photo": "deer-call",
+    "note": "Up before the park opens, home when the light goes.",
+    "price": "",
+    "access": "private"
+  },
+  {
+    "slug": "cranes-at-dusk",
+    "title": "Cranes at dusk",
+    "kind": "Workshop",
+    "location": "hortobagy",
+    "from": "2027-10-11",
+    "to": "2027-10-16",
+    "photo": "cranes",
+    "note": "Evenings on the steppe while the cranes come in. Warm clothes matter more than long lenses.",
+    "price": "",
+    "access": "full"
+  }
+]

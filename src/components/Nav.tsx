@@ -6,6 +6,7 @@ import { places } from '@/data/locations';
 import { site } from '@/data/site';
 import { species } from '@/data/species';
 import { stories } from '@/data/stories';
+import { hasWall } from '@/lib/content';
 import { edit } from '@/lib/preview';
 import { useExhibition, type SectionId } from './Exhibition';
 import { Shortlist } from './Shortlist';
@@ -13,10 +14,12 @@ import { ArrowUp } from './Icons';
 
 const all: { id: SectionId; label: string }[] = [
   { id: 'work', label: 'Photographs' },
+  { id: 'wall', label: 'Prints' },
   { id: 'wild', label: 'Species' },
   { id: 'stories', label: 'Stories' },
   { id: 'about', label: 'About' },
   { id: 'map', label: 'Map' },
+  { id: 'year', label: 'Calendar' },
   { id: 'recognition', label: 'Recognition' },
   { id: 'contact', label: 'Contact' },
 ];
@@ -44,7 +47,7 @@ const TONES: Record<string, string> = {
 };
 
 export function Nav() {
-  const missing: Partial<Record<SectionId, boolean>> = { wild: !species.length, stories: !stories.length, map: !places.length, recognition: !achievements.length };
+  const missing: Partial<Record<SectionId, boolean>> = { wild: !species.length, stories: !stories.length, map: !places.length, recognition: !achievements.length, wall: !hasWall(), year: !site.year.months.length };
   const items = all.filter((i) => !missing[i.id]);
   const { pathname } = useLocation();
   const { goTo } = useExhibition();
@@ -65,7 +68,7 @@ export function Nav() {
   useEffect(() => {
     if (!menu) return;
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMenu(false); toggle.current?.focus(); } };
-    const size = matchMedia('(min-width: 1024px)');
+    const size = matchMedia('(min-width: 1280px)');
     const wide = () => setMenu(false);
     document.documentElement.style.overflow = 'hidden';
     addEventListener('keydown', key);
@@ -84,8 +87,8 @@ export function Nav() {
         initial={{ y: 0 }} animate={{ y: hidden && !menu ? '-100%' : '0%' }} transition={{ duration: 0.5, ease: [0.22, 0.8, 0.24, 1] }}
         onFocus={() => setHidden(false)}>
         <Link to="/" onClick={() => pathname === '/' && go('top')} className="flex min-h-11 items-center font-display mr-auto text-[1.45rem] leading-none" {...edit('site', 'name')}>{site.name}</Link>
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex gap-8">
+        <nav aria-label="Main" className="hidden xl:block">
+          <ul className="flex gap-7">
             {items.map(({ id, label }) => {
               const current = pathname === '/' ? under.id === id : (id === 'stories' && pathname.startsWith('/stories')) || (id === 'wild' && pathname.startsWith('/species'));
               return (
@@ -98,8 +101,8 @@ export function Nav() {
             })}
           </ul>
         </nav>
-        <div className="ml-5 lg:ml-8 lg:empty:hidden">{!menu && <Shortlist />}</div>
-        <button ref={toggle} type="button" className="-mr-2 ml-3 flex min-h-11 items-center gap-3 px-2 lg:hidden" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(!menu)}>
+        <div className="ml-5 xl:ml-7 xl:empty:hidden">{!menu && <Shortlist />}</div>
+        <button ref={toggle} type="button" className="-mr-2 ml-3 flex min-h-11 items-center gap-3 px-2 xl:hidden" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(!menu)}>
           {menu ? 'Close' : 'Menu'}
           <span aria-hidden className="relative block h-2.5 w-6">
             <span className={`absolute inset-x-0 top-0 h-px bg-current transition-transform duration-500 ${menu ? 'translate-y-[5px] rotate-45' : ''}`} />
@@ -110,13 +113,13 @@ export function Nav() {
 
       <AnimatePresence>
         {menu && (
-          <motion.nav id="menu" aria-label="Menu" className="gutter fixed inset-0 z-[65] flex flex-col justify-between overflow-y-auto bg-forest pb-8 pt-24 text-bone lg:hidden"
+          <motion.nav id="menu" aria-label="Menu" className="gutter fixed inset-0 z-[65] flex flex-col justify-between overflow-y-auto bg-forest pb-8 pt-24 text-bone xl:hidden"
             initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} exit={{ clipPath: 'inset(0 0 100% 0)' }}
             transition={{ duration: 0.6, ease: [0.7, 0, 0.2, 1] }}>
             <ul>
               {items.map(({ id, label }, i) => (
                 <motion.li key={id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 + i * 0.04, duration: 0.5 }}>
-                  <button type="button" onClick={() => go(id)} className="block w-full py-1.5 text-left font-display text-[2.5rem] leading-tight">{label}</button>
+                  <button type="button" onClick={() => go(id)} className="block w-full py-1.5 text-left font-display text-[clamp(1.9rem,5.2svh,2.5rem)] leading-tight">{label}</button>
                 </motion.li>
               ))}
             </ul>

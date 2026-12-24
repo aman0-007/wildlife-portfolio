@@ -20,6 +20,8 @@ Open `/admin` on the published site. It shows the website itself: click any phot
 
 **Publish** lists what changed, saves one commit to `main`, and the workflow below rebuilds the site. **History** brings back any earlier version.
 
+**Prints** holds the sizes, prices, frames and wall colours for "On your wall". **Calendar** holds trips and workshops with their dates. A trip leaves the site by itself the day after it ends.
+
 **Giving somebody access.** They need an access key, not a GitHub account. The repository owner makes it:
 
 1. Open [new fine-grained token](https://github.com/settings/personal-access-tokens/new).

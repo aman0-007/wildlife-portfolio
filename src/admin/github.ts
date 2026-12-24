@@ -4,7 +4,17 @@ declare const __REPOSITORY__: string;
 export const REPO = __REPOSITORY__;
 const BRANCH = 'main';
 const DIR = 'src/content';
-export const FILES = ['site', 'photos', 'categories', 'species', 'stories', 'locations', 'achievements'] as const satisfies (keyof Content)[];
+export const FILES = ['site', 'photos', 'categories', 'species', 'stories', 'locations', 'achievements', 'trips'] as const satisfies (keyof Content)[];
+
+/** Adds the sections that the website has gained since this content was saved. */
+export function complete(c: Content, now?: Content): Content {
+  c.trips ??= now?.trips ?? [];
+  c.site.day ??= now?.site.day ?? { moments: [] };
+  c.site.prints ??= now?.site.prints ?? { photos: [], note: '', sizes: [], frames: [], walls: [] };
+  c.site.year ??= now?.site.year ?? { months: [] };
+  for (const key of ['day', 'wall', 'wallLine', 'year', 'yearLine'] as const) c.site.headings[key] ??= now?.site.headings[key] ?? '';
+  return c;
+}
 
 export class GitHubError extends Error { constructor(public status: number, message: string) { super(message); } }
 export class Conflict extends Error {}
@@ -39,19 +49,18 @@ export function github(token: string) {
     /** Fails unless the key may write. Leaves nothing behind in the repository. */
     checkAccess: () => post('git/blobs', { content: 'access check', encoding: 'utf-8' }),
 
-    async load(ref?: string): Promise<Snapshot> {
+    /** `now` fills in the sections that did not exist yet in an older version. */
+    async load(ref?: string, now?: Content): Promise<Snapshot> {
       const files = await list(ref ?? (await head()));
       const shas: Record<string, string> = {};
       const parts = await Promise.all(FILES.map(async (name) => {
         const file = files.find((f) => f.name === `${name}.json`);
+        if (!file && name === 'trips') return [name, undefined];
         if (!file) throw new Error(`The file ${name}.json is missing from the website.`);
         shas[name] = file.sha;
         return [name, JSON.parse(await call<string>(`git/blobs/${file.sha}`, { raw: true }))];
       }));
-      const content = Object.fromEntries(parts) as Content;
-      // Versions from before the section about one day
-      content.site.day ??= { moments: [] };
-      content.site.headings.day ??= '';
+      const content = complete(Object.fromEntries(parts), now);
       return { content, shas };
     },
 

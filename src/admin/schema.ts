@@ -1,14 +1,15 @@
 import type { Content } from '@/data/types';
+import { MONTHS } from '@/lib/dates';
 
 type Options = (c: Content) => { value: string; label: string }[];
 /** One editable value. The forms are drawn from these lists, so a new field only needs a line here. */
 export type Field = { key: string; label: string; help?: string } & (
-  | { type: 'text' | 'area' | 'number' | 'toggle' | 'color' | 'photo' | 'photos' | 'hours' | 'blocks' }
+  | { type: 'text' | 'area' | 'number' | 'toggle' | 'color' | 'date' | 'photo' | 'photos' | 'hours' | 'blocks' }
   | { type: 'optionalText' | 'optionalPhoto' }
   | { type: 'paragraphs' }
   | { type: 'select'; options: Options; none?: string; /** Offers to make a new entry */ adds?: 'locations' | 'species' }
   | { type: 'checks'; options: Options }
-  | { type: 'list'; fields: Field[]; blank: (c: Content) => object; item: string }
+  | { type: 'list'; fields: Field[]; blank: (c: Content) => object; item: string; /** Names of the rows, if there is always the same number of them */ rows?: string[] }
   | { type: 'group'; fields: Field[] }
 );
 
@@ -41,6 +42,25 @@ export const siteGroups: { title: string; about: string; fields: Field[] }[] = [
     { key: 'headings', label: '', type: 'group', fields: [{ key: 'explore', label: 'Button', type: 'text' }] },
   ] },
   { title: 'Gallery', about: 'Heading and line', fields: [{ key: 'headings', label: '', type: 'group', fields: [{ key: 'work', label: 'Heading', type: 'text' }, { key: 'workLine', label: 'Line', type: 'text' }] }] },
+  { title: 'On your wall', about: 'Print sizes, prices, frames and wall colours', fields: [
+    { key: 'headings', label: '', type: 'group', fields: [{ key: 'wall', label: 'Heading', type: 'text' }, { key: 'wallLine', label: 'Line', type: 'text' }] },
+    { key: 'prints', label: '', type: 'group', fields: [
+      { key: 'photos', label: 'Photographs offered as prints', type: 'photos', help: 'While this is empty, visitors can hang every photograph in the gallery.' },
+      { key: 'sizes', label: 'Sizes', help: 'Without any size, the website leaves this section out.', type: 'list', item: 'size', blank: () => ({ long: 60, price: '' }), fields: [
+        { key: 'long', label: 'Long side, in centimetres', type: 'number' }, { key: 'price', label: 'Price', type: 'text', help: 'As it should read, such as “From ₹9,000”. While empty: “Price on request”.' }] },
+      { key: 'frames', label: 'Frames', type: 'list', item: 'frame', blank: () => ({ name: '', color: '#1b1a18', mount: true, bare: false }), fields: [
+        { key: 'name', label: 'Name', type: 'text' }, { key: 'color', label: 'Colour', type: 'color' }, { key: 'mount', label: 'White border around the photograph', type: 'toggle' }, { key: 'bare', label: 'No frame, only the print', type: 'toggle' }] },
+      { key: 'walls', label: 'Wall colours to try', type: 'list', item: 'wall colour', blank: () => ({ name: '', color: '#e4dfd3' }), fields: [{ key: 'name', label: 'Name', type: 'text' }, { key: 'color', label: 'Colour', type: 'color' }] },
+      { key: 'note', label: 'Note about the prints', type: 'area' },
+    ] },
+  ] },
+  { title: 'The year ahead', about: 'What each month is like', fields: [
+    { key: 'headings', label: '', type: 'group', fields: [{ key: 'year', label: 'Heading', type: 'text' }, { key: 'yearLine', label: 'Line', type: 'text' }] },
+    { key: 'year', label: '', type: 'group', fields: [
+      { key: 'months', label: 'Months', type: 'list', item: 'month', rows: MONTHS, blank: () => ({ photo: '', line: '', species: [] }), fields: [
+        { key: 'photo', label: 'Photograph', type: 'photo' }, { key: 'line', label: 'What happens', type: 'area' }, { key: 'species', label: 'Animals to look for', type: 'checks', options: speciesOptions }] },
+    ] },
+  ] },
   { title: 'Stories', about: 'Heading and line above the stories', fields: [{ key: 'headings', label: '', type: 'group', fields: [{ key: 'stories', label: 'Heading', type: 'text' }, { key: 'storiesLine', label: 'Line', type: 'text' }] }] },
   { title: 'One day', about: 'Photographs from morning to night', fields: [
     { key: 'headings', label: '', type: 'group', fields: [{ key: 'day', label: 'Heading', type: 'text' }] },
@@ -84,10 +104,10 @@ export const siteGroups: { title: string; about: string; fields: Field[] }[] = [
 
 /** Every field as a path, such as about.bio, to find the form that holds it. */
 export const paths = (fields: Field[], prefix = ''): string[] => fields.flatMap((f) => (f.type === 'group' ? [prefix + f.key, ...paths(f.fields, `${prefix}${f.key}.`)] : [prefix + f.key]));
-export const groupOf = (path: string) => Math.max(0, siteGroups.findIndex((g) => {
+export const groupOf = (full: string) => { const path = full.replace(/\.\d+$/, ''); return Math.max(0, siteGroups.findIndex((g) => {
   const all = paths(g.fields);
   return all.includes(path) && !(path === 'headings' || path === 'day' && !all.includes('day.moments'));
-}));
+})); };
 
 /** The sections that are plain lists of entries. */
 export const lists = {
@@ -111,6 +131,13 @@ export const lists = {
     { key: 'lat', label: 'Latitude', type: 'number', help: 'In Google Maps, right-click the place to copy both numbers. South is negative.' }, { key: 'lon', label: 'Longitude', type: 'number', help: 'West is negative.' },
     { key: 'description', label: 'Description', type: 'area' },
   ], blank: () => ({ id: '', name: '', country: '', region: '', lat: 0, lon: 0, description: '' }) },
+  trips: { title: 'Trips and workshops', item: 'trip', id: 'slug', name: 'title', photo: 'photo', fields: [
+    { key: 'title', label: 'Title', type: 'text' }, { key: 'kind', label: 'Kind', type: 'select', options: fixed(['Workshop', 'Workshop'], ['Trip', 'Trip'], ['Assignment', 'Assignment'], ['Exhibition', 'Exhibition']) },
+    { key: 'from', label: 'First day', type: 'date' }, { key: 'to', label: 'Last day', type: 'date', help: 'The day after, it leaves the website by itself.' },
+    { key: 'location', label: 'Place', type: 'select', options: placeOptions, adds: 'locations' },
+    { key: 'access', label: 'Can visitors join?', type: 'select', options: fixed(['open', 'Yes, they can ask to join'], ['full', 'Fully booked'], ['private', 'No, only show where I am']) },
+    { key: 'note', label: 'What it is like', type: 'area' }, { key: 'price', label: 'Price', type: 'text', help: 'Optional, as it should read.' }, { key: 'photo', label: 'Photograph', type: 'optionalPhoto' },
+  ], blank: () => ({ slug: '', title: '', kind: 'Workshop', location: '', from: '', to: '', note: '', price: '', access: 'open' }) },
   achievements: { title: 'Achievements', item: 'achievement', id: '', name: 'title', photo: 'photo', fields: [
     { key: 'title', label: 'Title', type: 'text' }, { key: 'kind', label: 'Kind', type: 'select', options: fixed(['Award', 'Award'], ['Publication', 'Publication'], ['Exhibition', 'Exhibition'], ['Featured', 'Featured']) },
     { key: 'by', label: 'Organisation', type: 'text' }, { key: 'year', label: 'Year', type: 'number' }, { key: 'photo', label: 'Photograph', type: 'optionalPhoto' }, { key: 'url', label: 'Link', type: 'optionalText' },

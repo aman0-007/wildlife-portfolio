@@ -7,7 +7,9 @@ import { useMedia } from '@/hooks';
 import { findPhoto, gallery } from '@/lib/content';
 import { Lightbox } from './Lightbox';
 
-export type SectionId = 'top' | 'work' | 'wild' | 'stories' | 'day' | 'about' | 'map' | 'recognition' | 'contact';
+export type SectionId = 'top' | 'work' | 'wall' | 'wild' | 'stories' | 'day' | 'about' | 'map' | 'year' | 'recognition' | 'contact';
+
+export interface Enquiry { photos?: string[]; /** Size and frame */ print?: string; trip?: string }
 
 interface Exhibition {
   /** Opens the lightbox on photos[index]. */
@@ -18,9 +20,12 @@ interface Exhibition {
   /** Place selected on the map. */
   place: string | null;
   setPlace: (id: string | null) => void;
-  /** Photographs a visitor wants to ask about. */
-  licence: string[] | null;
-  setLicence: (ids: string[] | null) => void;
+  /** What a visitor wants to ask about. */
+  enquiry: Enquiry | null;
+  setEnquiry: (e: Enquiry | null) => void;
+  /** Photograph to hang on the wall. */
+  hung: string | null;
+  setHung: (id: string | null) => void;
   /** Photographs a visitor has set aside. */
   shortlist: string[];
   toggleShort: (id: string) => void;
@@ -38,7 +43,8 @@ export const useExhibition = () => useContext(Context)!;
 export function ExhibitionProvider({ children }: { children: ReactNode }) {
   const lenis = useRef<Lenis | null>(null);
   const [place, setPlace] = useState<string | null>(null);
-  const [licence, setLicence] = useState<string[] | null>(null);
+  const [enquiry, setEnquiry] = useState<Enquiry | null>(null);
+  const [hung, setHung] = useState<string | null>(null);
   const [shortlist, setShortlist] = useState<string[]>(readShortlist);
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
@@ -98,8 +104,8 @@ export function ExhibitionProvider({ children }: { children: ReactNode }) {
   }), []);
 
   const value = useMemo(
-    () => ({ open, goTo, jumpTop, place, setPlace, licence, setLicence, shortlist, toggleShort, scrollTo }),
-    [open, goTo, jumpTop, place, licence, shortlist, toggleShort, scrollTo],
+    () => ({ open, goTo, jumpTop, place, setPlace, enquiry, setEnquiry, hung, setHung, shortlist, toggleShort, scrollTo }),
+    [open, goTo, jumpTop, place, enquiry, hung, shortlist, toggleShort, scrollTo],
   );
 
   return (
