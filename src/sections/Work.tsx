@@ -9,10 +9,12 @@ import { draftVersion, edit, watchDraft } from '@/lib/preview';
 import { gallery } from '@/lib/content';
 
 const PAGE = 16;
+/** Phones start with fewer: there the photographs hang one below the other. */
+const first = () => (matchMedia('(max-width: 639px)').matches ? 8 : PAGE);
 
 export function Work() {
   const [filter, setFilter] = useState<string>('all');
-  const [limit, setLimit] = useState(PAGE);
+  const [limit, setLimit] = useState(first);
   const draft = useSyncExternalStore(watchDraft, draftVersion);
   const matching = useMemo(() => gallery.filter((p) => filter === 'all' || p.categories.includes(filter)), [filter, draft]);
   const shown = useMemo(() => matching.slice(0, limit), [matching, limit]);
@@ -26,7 +28,7 @@ export function Work() {
         <div className="min-w-0 lg:justify-self-end">
           <div role="group" aria-label="Filter photographs by category" className="scroller -mx-5 flex gap-6 px-5 sm:mx-0 sm:flex-wrap sm:gap-x-8 sm:px-0">
             {options.map((o) => (
-              <button key={o.id} type="button" aria-pressed={filter === o.id} onClick={() => { setFilter(o.id); setLimit(PAGE); }}
+              <button key={o.id} type="button" aria-pressed={filter === o.id} onClick={() => { setFilter(o.id); setLimit(first()); }}
                 className={`relative min-h-11 transition-colors ${filter === o.id ? 'text-ink' : 'text-stone hover:text-ink'}`}>
                 {o.label}
                 {filter === o.id && <motion.span layoutId="filter-mark" className="absolute inset-x-0 bottom-1.5 h-[2px] bg-clay" transition={{ duration: 0.6, ease: [0.22, 0.8, 0.24, 1] }} />}

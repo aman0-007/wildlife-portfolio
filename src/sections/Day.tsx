@@ -60,7 +60,7 @@ export function Day() {
     scrollTo(el.getBoundingClientRect().top + scrollY + ((el.offsetHeight - innerHeight) * i) / last);
   };
   return (
-    <section ref={ref} id="day" tabIndex={-1} data-tone="dark" data-over aria-labelledby="day-title" className="relative bg-char text-bone outline-none" style={{ height: `${100 + last * 85}svh` }}>
+    <section ref={ref} id="day" tabIndex={-1} data-tone="dark" data-over aria-labelledby="day-title" className="relative bg-char text-bone outline-none" style={{ height: `${100 + last * 45}svh` }}>
       <div className="sticky top-0 h-svh min-h-[34rem] overflow-hidden">
         {moments.map((m, i) => <Layer key={m.index} photo={m.photo} i={i} at={at} still={still} />)}
         <button type="button" data-cursor="View" aria-label={`View ${current.photo.title}: ${current.photo.alt}`} onClick={() => open(photos, moments.indexOf(current))} {...edit('site', 'day')}
@@ -74,7 +74,7 @@ export function Day() {
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div key={current.index} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}>
                     <p className="prose-field max-w-[34ch]">{current.line}</p>
-                    <p className="mt-1 text-sm opacity-85">{current.photo.subject}. {placeLabel(placeOf(current.photo))}</p>
+                    <p className="mt-1 text-base opacity-85">{current.photo.subject}. {placeLabel(placeOf(current.photo))}</p>
                   </motion.div>
                 </AnimatePresence>
               </div>

@@ -12,7 +12,6 @@ import { Lines } from '@/components/Reveal';
 import { useMedia } from '@/hooks';
 import { findPhoto, findPlace, placeLabel } from '@/lib/content';
 import { isNow, MONTHS, monthsOf, span, today, upcoming, yearPosition } from '@/lib/dates';
-import { imageFor } from '@/lib/image';
 import { edit } from '@/lib/preview';
 
 const mod = (n: number, by: number) => ((n % by) + by) % by;
@@ -83,8 +82,7 @@ export function Year() {
   const choose = (t: Trip) => (t.slug === slug ? setSlug(null) : settle(monthsOf(t)[0], t.slug));
 
   return (
-    <section id="year" tabIndex={-1} data-tone="dark" aria-labelledby="year-title" className="overflow-clip text-bone outline-none transition-colors duration-1000"
-      style={{ backgroundColor: photo ? `color-mix(in oklab, ${imageFor(photo).color} 24%, #10130f)` : 'var(--color-char)' }}>
+    <section id="year" tabIndex={-1} data-tone="sand" aria-labelledby="year-title" className="overflow-clip bg-sand text-ink outline-none">
       <div className="gutter flex flex-wrap items-baseline justify-between gap-x-12 gap-y-2 pt-20 lg:pt-20">
         <h2 id="year-title" className="t-lg" {...edit('site', 'headings.year')}><Lines onScroll lines={[site.headings.year]} /></h2>
         <p className="max-w-[40ch] opacity-85" {...edit('site', 'headings.yearLine')}>{site.headings.yearLine}</p>
@@ -97,11 +95,11 @@ export function Year() {
             <circle cx="300" cy="300" r="298" fill="transparent" />
             <motion.g style={{ rotate, transformOrigin: '300px 300px', transformBox: 'view-box' }}>
               {TICKS.map((d) => { const big = mod(d - 15, 30) === 0; const [a, b] = point(d, 213), [x, y] = point(d, big ? 231 : 219); return <line key={d} x1={a} y1={b} x2={x} y2={y} stroke="currentColor" strokeOpacity={big ? 0.7 : 0.3} />; })}
-              {arcs.map(({ t, a, b }) => <path key={t.slug} d={arc(a, b, 224)} stroke="var(--color-lichen)" strokeWidth={t.slug === slug ? 11 : 6} fill="none" className="transition-[stroke-width] duration-300" />)}
-              {(() => { const d = degrees(yearPosition(now)); const [x, y] = point(d, 205); return <circle cx={x} cy={y} r="4.500" fill="var(--color-bone)" />; })()}
+              {arcs.map(({ t, a, b }) => <path key={t.slug} d={arc(a, b, 224)} stroke="var(--color-clay)" strokeWidth={t.slug === slug ? 11 : 6} fill="none" className="transition-[stroke-width] duration-300" />)}
+              {(() => { const d = degrees(yearPosition(now)); const [x, y] = point(d, 205); return <circle cx={x} cy={y} r="4.500" fill="var(--color-ink)" />; })()}
               {MONTHS.map((m, i) => {
                 const [x, y] = point(i * 30, beside ? 240 : 250);
-                return <text key={m} x={x} y={y} transform={`rotate(${i * 30 - (beside ? 90 : 0)} ${x} ${y})`} textAnchor={beside ? 'start' : 'middle'} dominantBaseline="middle" fill="currentColor" className={`font-display transition-opacity duration-300 ${i === month ? 'text-[23px]' : 'text-[19px] opacity-60'}`}>{beside ? m.slice(0, 3) : m}</text>;
+                return <text key={m} x={x} y={y} transform={`rotate(${i * 30 - (beside ? 90 : 0)} ${x} ${y})`} textAnchor={beside ? 'start' : 'middle'} dominantBaseline="middle" fill="currentColor" className={`font-display transition-opacity duration-300 ${i === month ? 'text-[23px]' : 'text-[19px] opacity-75'}`}>{beside ? m.slice(0, 3) : m}</text>;
               })}
             </motion.g>
           </svg>
@@ -124,8 +122,8 @@ export function Year() {
             </AnimatePresence>
           </div>
           <div className="-ml-3 mb-6 mt-2 flex">
-            <button type="button" aria-label="Month before" onClick={() => settle(mod(month - 1, 12))} className="grid size-11 place-items-center hover:text-lichen"><ArrowLeft /></button>
-            <button type="button" aria-label="Month after" onClick={() => settle(mod(month + 1, 12))} className="grid size-11 place-items-center hover:text-lichen"><ArrowRight /></button>
+            <button type="button" aria-label="Month before" onClick={() => settle(mod(month - 1, 12))} className="grid size-11 place-items-center hover:text-clay"><ArrowLeft /></button>
+            <button type="button" aria-label="Month after" onClick={() => settle(mod(month + 1, 12))} className="grid size-11 place-items-center hover:text-clay"><ArrowRight /></button>
           </div>
           {ahead.length > 0 && (
             <>
@@ -133,15 +131,15 @@ export function Year() {
                 {ahead.map((t) => {
                   const on = t.slug === slug, place = findPlace(t.location);
                   return (
-                    <li key={t.slug} className="border-t border-bone/20 last:border-b">
-                      <button type="button" aria-expanded={on} onClick={() => choose(t)} className={`grid w-full items-baseline gap-x-6 py-3 text-left transition-opacity duration-300 sm:grid-cols-[minmax(0,1fr)_auto] ${on ? '' : 'opacity-75 hover:opacity-100'}`}>
+                    <li key={t.slug} className="border-t border-ink/25 last:border-b">
+                      <button type="button" aria-expanded={on} onClick={() => choose(t)} className={`grid w-full items-baseline gap-x-6 py-3 text-left transition-opacity duration-300 sm:grid-cols-[minmax(0,1fr)_auto] ${on ? '' : 'opacity-85 hover:opacity-100'}`}>
                         <span className="font-display text-2xl" {...edit('trips', t.slug)}>{t.title}</span>
-                        <span className="text-sm">{isNow(t) ? <span className="flex items-center gap-2 text-lichen"><span className="size-2 animate-pulse rounded-full bg-lichen" />There now</span> : span(t)}</span>
+                        <span className="text-base">{isNow(t) ? <span className="flex items-center gap-2 text-clay"><span className="size-2 animate-pulse rounded-full bg-clay" />There now</span> : span(t)}</span>
                       </button>
                       <AnimatePresence initial={false}>
                         {on && (
                           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.45, ease: [0.22, 0.8, 0.24, 1] }} className="overflow-hidden">
-                            <p className="text-sm opacity-85">{t.kind}. {placeLabel(place)}{isNow(t) && `. ${span(t)}`}{t.price && `. ${t.price}`}</p>
+                            <p className="text-base opacity-85">{t.kind}. {placeLabel(place)}{isNow(t) && `. ${span(t)}`}{t.price && `. ${t.price}`}</p>
                             <p className="mt-2 max-w-[52ch]" {...edit('trips', t.slug)}>{t.note}</p>
                             <div className="flex flex-wrap items-center gap-x-7 pb-3">
                               {t.access === 'open' && !isNow(t) && <button type="button" className="link" onClick={() => { setEnquiry({ trip: t.slug }); goTo('contact'); }}>Ask to join <ArrowRight /></button>}
@@ -155,7 +153,7 @@ export function Year() {
                   );
                 })}
               </ul>
-              {site.showSampleCredits && <p className="mt-3 text-sm opacity-75">Sample dates, to be replaced.</p>}
+              {site.showSampleCredits && <p className="mt-3 text-base opacity-75">Sample dates, to be replaced.</p>}
             </>
           )}
         </div>

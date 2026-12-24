@@ -26,7 +26,7 @@ export function PhotoButton({ photo, set, sizes, ratio, caption = true, classNam
       {caption && (
         <span className="photo-cap">
           <span className="block font-display text-xl leading-tight">{photo.title}</span>
-          <span className="mt-1 block text-sm leading-snug opacity-85">{photo.subject}. {placeLabel(placeOf(photo))}</span>
+          <span className="mt-1 block text-base leading-snug opacity-85">{photo.subject}. {placeLabel(placeOf(photo))}</span>
         </span>
       )}
     </button>

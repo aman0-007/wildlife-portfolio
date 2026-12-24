@@ -44,13 +44,14 @@ export function Hero() {
           </motion.div>
         </AnimatePresence>
       </motion.div>
-      <div className="absolute inset-0 bg-[linear-gradient(rgb(12_14_11/0.45),transparent_22%,transparent_45%,rgb(12_14_11/0.82))]" />
+      <div className="absolute inset-0 bg-[linear-gradient(rgb(12_14_11/0.45),transparent_22%,transparent_38%,rgb(12_14_11/0.62)_68%,rgb(12_14_11/0.86))] sm:bg-[linear-gradient(rgb(12_14_11/0.45),transparent_22%,transparent_45%,rgb(12_14_11/0.82))]" />
       <motion.div className="absolute inset-0 bg-char" style={{ opacity: dim }} {...edit('site', 'hero')} />
 
       <motion.div style={{ y: lift }} className="gutter absolute inset-x-0 bottom-0 grid items-end gap-x-10 gap-y-7 pb-7 sm:pb-10 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div>
           <h1 className="t-xl" {...edit('site', 'name')}><Lines lines={[site.name]} delay={0.25} /></h1>
           <p className="prose-field mt-2 max-w-[30ch] sm:max-w-none" {...edit('site', 'tagline')}><Lines lines={[site.tagline]} delay={0.5} /></p>
+          {site.offer && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9, duration: 0.8 }} className="mt-1 max-w-[36ch] sm:max-w-none" {...edit('site', 'offer')}>{site.offer}</motion.p>}
           <motion.button type="button" onClick={() => goTo('work')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1, duration: 0.8 }}
             className="link mt-4 text-lg [--ax:0] [--ay:4px]">{site.headings.explore} <ArrowDown /></motion.button>
         </div>
@@ -69,7 +70,7 @@ export function Hero() {
           </ol>
           {!reduced && <button type="button" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Pause the opening photographs' : 'Play the opening photographs'} className="grid size-11 shrink-0 place-items-center">{playing ? <Pause /> : <Play />}</button>}
         </motion.div>
-        <p className="-mt-6 text-sm sm:hidden" aria-live="off">{photo.subject}, {placeLabel(placeOf(photo))}</p>
+        <p className="-mt-6 text-base sm:hidden" aria-live="off">{photo.subject}, {placeLabel(placeOf(photo))}</p>
       </motion.div>
     </section>
   );

@@ -39,12 +39,12 @@ export function WorldMap() {
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [view, setView] = useState<ZoomTransform>(zoomIdentity);
   const [filter, setFilter] = useState('all');
+  const [whole, setWhole] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
   const reduced = useMedia('(prefers-reduced-motion: reduce)');
 
   const regions = [...new Set(places.map((p) => p.region))];
-  const countries = [...new Set(places.map((p) => p.country))].sort();
-  const shown = places.filter((p) => filter === 'all' || p.region === filter || p.country === filter);
+  const shown = places.filter((p) => filter === 'all' || p.region === filter);
   const place = places.find((p) => p.id === selected);
 
   // The coastline is only fetched when the map comes near
@@ -106,14 +106,14 @@ export function WorldMap() {
   // The map follows the chosen place, or else the filter
   useEffect(() => {
     if (place) frame([place], 5);
-    else frame(filter === 'all' ? [] : places.filter((p) => p.region === filter || p.country === filter));
+    else frame(filter === 'all' ? [] : places.filter((p) => p.region === filter));
   }, [place, filter, frame]);
 
   const choose = (value: string) => { setFilter(value); setPlace(null); };
   const step = (by: number) => { if (stage.current) behaviour.current?.scaleBy(select(stage.current).transition().duration(400) as any, by); };
 
   return (
-    <section id="map" tabIndex={-1} data-tone="dark" aria-labelledby="map-title" className="bg-char pt-20 text-bone outline-none lg:pt-24">
+    <section id="map" tabIndex={-1} data-tone="fern" aria-labelledby="map-title" className="bg-fern pt-20 text-bone [--color-ash:#d9e0cf] [--color-lichen:#ecd9a8] outline-none lg:pt-24">
       <div className="gutter flex flex-wrap items-end justify-between gap-x-12 gap-y-4 pb-6">
         <h2 id="map-title" className="t-lg" {...edit('site', 'headings.map')}>{site.headings.map}</h2>
         <div className="flex max-w-full flex-wrap items-center gap-x-7 gap-y-1">
@@ -126,21 +126,15 @@ export function WorldMap() {
               </button>
             ))}
           </div>
-          <label className="flex items-center gap-3 text-ash">Country
-            <select id="map-country" className="field !w-40 text-bone" value={countries.includes(filter) ? filter : ''} onChange={(e) => choose(e.target.value || 'all')}>
-              <option value="">Any</option>
-              {countries.map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </label>
         </div>
       </div>
 
       <div className="grid lg:h-[min(82svh,820px)] lg:grid-cols-[minmax(0,1fr)_25rem]">
-        <div ref={stage} className="relative h-[19rem] cursor-grab sm:h-[58svh] touch-pan-y overflow-hidden bg-[#101310] active:cursor-grabbing lg:h-full">
+        <div ref={stage} className="relative h-[19rem] cursor-grab sm:h-[58svh] touch-pan-y overflow-hidden bg-[#456a54] active:cursor-grabbing lg:h-full">
           <svg className="absolute inset-0 size-full" aria-hidden>
             <g transform={view.toString()}>
-              <path d={gridPath} fill="none" stroke="#efece4" strokeOpacity="0.07" strokeWidth={1 / view.k} />
-              <path d={landPath} fill="#33473a" />
+              <path d={gridPath} fill="none" stroke="#efece4" strokeOpacity="0.14" strokeWidth={1 / view.k} />
+              <path d={landPath} fill="#b9c9a4" />
             </g>
           </svg>
           {!land && !failed && <div className="absolute inset-0"><Loading label="Drawing the coastlines" /></div>}
@@ -160,25 +154,25 @@ export function WorldMap() {
               <button key={p.id} type="button" aria-label={`${placeLabel(p)}, ${photosAt(p.id).length} photographs`} aria-pressed={on}
                 onClick={() => setPlace(on ? null : p.id)} onPointerEnter={() => setHover(p.id)} onPointerLeave={() => setHover(null)} onFocus={() => setHover(p.id)} onBlur={() => setHover(null)}
                 className="absolute -ml-4 -mt-4 grid size-8 place-items-center rounded-full" style={{ left: x, top: y, zIndex: on || hover === p.id ? 5 : 1 }}>
-                {on && <span aria-hidden className="absolute size-6 animate-ping rounded-full bg-lichen/40" />}
-                <span className={`block rounded-full ring-[3px] ring-char/70 transition-all duration-300 ${on ? 'size-4 bg-bone' : 'size-2.5 bg-lichen'}`} />
-                <span aria-hidden className={`pointer-events-none absolute whitespace-nowrap bg-char px-2 py-0.5 text-sm transition-opacity duration-200 ${flip ? 'right-7' : 'left-7'} ${named ? '' : 'opacity-0'}`}>{p.name}</span>
+                {on && <span aria-hidden className="absolute size-6 animate-ping rounded-full bg-char/40" />}
+                <span className={`block rounded-full ring-2 ring-bone transition-all duration-300 ${on ? 'size-4 bg-char' : 'size-3 bg-clay'}`} />
+                <span aria-hidden className={`pointer-events-none absolute whitespace-nowrap bg-char px-2 py-0.5 text-base transition-opacity duration-200 ${flip ? 'right-7' : 'left-7'} ${named ? '' : 'opacity-0'}`}>{p.name}</span>
               </button>
             );
           })}
-          <div className="absolute bottom-3 left-3 z-10 flex bg-char">
+          <div className="absolute bottom-3 left-3 z-10 flex bg-fern">
             <button type="button" aria-label="Zoom in" onClick={() => step(1.7)} className="grid size-11 place-items-center hover:text-lichen"><Plus /></button>
             <button type="button" aria-label="Zoom out" onClick={() => step(1 / 1.7)} className="grid size-11 place-items-center hover:text-lichen"><Minus /></button>
           </div>
         </div>
 
-        <div data-lenis-prevent className="bg-forest lg:overflow-y-auto" aria-live="polite">
+        <div data-lenis-prevent className="bg-[#2f4c3b] lg:overflow-y-auto" aria-live="polite">
           <AnimatePresence mode="wait" initial={false}>
             {place ? (
               <motion.div key={place.id} className="p-5 pb-10 sm:p-7" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
                 <button type="button" onClick={() => setPlace(null)} className="-ml-1 flex min-h-11 items-center gap-3 text-ash hover:text-bone"><ArrowLeft /> All places</button>
                 <h3 className="t-md mt-2" {...edit('locations', place.id)}>{place.name}</h3>
-                <p className="mt-1 text-sm text-ash">{place.country}. {coordinates(place)}</p>
+                <p className="mt-1 text-base text-ash">{place.country}. {coordinates(place)}</p>
                 <p className="mt-3" {...edit('locations', place.id)}>{place.description}</p>
                 <div className="mt-5 grid grid-cols-2 gap-2">
                   {photosAt(place.id).map((p, i, set) => <div key={p.id} className={i === 0 ? 'col-span-2' : ''}><PhotoButton photo={p} set={set} sizes="25rem" ratio={i === 0 ? 1.4 : 1} caption={i === 0} /></div>)}
@@ -186,14 +180,15 @@ export function WorldMap() {
               </motion.div>
             ) : (
               <motion.ul key="list" className="grid gap-x-8 p-5 pb-10 sm:grid-cols-2 sm:p-7 lg:grid-cols-1" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-                {shown.map((p) => (
-                  <li key={p.id}>
+                {shown.map((p, i) => (
+                  <li key={p.id} className={i >= 5 && !whole ? 'max-sm:hidden' : ''}>
                     <button type="button" onClick={() => setPlace(p.id)} onPointerEnter={() => setHover(p.id)} onPointerLeave={() => setHover(null)}
                       className="flex min-h-11 w-full items-baseline justify-between gap-4 py-2 text-left hover:text-lichen">
-                      <span className="font-display text-xl leading-tight">{p.name}</span><span className="shrink-0 text-sm text-ash">{p.country}</span>
+                      <span className="font-display text-xl leading-tight">{p.name}</span><span className="shrink-0 text-base text-ash">{p.country}</span>
                     </button>
                   </li>
                 ))}
+                {shown.length > 5 && !whole && <li className="sm:hidden"><button type="button" className="link" onClick={() => setWhole(true)}>Show all {shown.length} places</button></li>}
               </motion.ul>
             )}
           </AnimatePresence>

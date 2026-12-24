@@ -70,7 +70,6 @@ export interface Story {
   /** Photographs shown beside the story on the home page. */
   photos: string[];
   /** Composition used on the home page. */
-  layout: 'bleed' | 'split' | 'panorama' | 'triptych';
   blocks: StoryBlock[];
 }
 
@@ -90,7 +89,6 @@ export interface Achievement {
   title: string;
   by: string;
   /** Photograph shown when the entry is hovered or focused. */
-  photo?: string;
   url?: string;
 }
 
@@ -112,6 +110,8 @@ export interface Trip {
 export interface Site {
   name: string;
   tagline: string;
+  /** Where the photographer is based and what for. */
+  offer: string;
   seo: { title: string; description: string };
   /** Shows who made the sample photographs, and marks sample text. */
   showSampleCredits: boolean;
@@ -131,15 +131,13 @@ export interface Site {
   };
   /** What each month is like, January first. */
   year: { months: { photo: string; line: string; species: string[] }[] };
-  headings: Record<'explore' | 'work' | 'workLine' | 'stories' | 'storiesLine' | 'wall' | 'wallLine' | 'year' | 'yearLine' | 'day' | 'philosophy' | 'favourites' | 'map' | 'recognition' | 'contact' | 'footer', string>;
+  headings: Record<'explore' | 'work' | 'workLine' | 'stories' | 'storiesLine' | 'wall' | 'wallLine' | 'year' | 'yearLine' | 'day' | 'philosophy' | 'map' | 'recognition' | 'contact' | 'footer', string>;
   about: {
     portrait: string;
     greeting: string;
     bio: string[];
     philosophy: string[];
-    favourites: { species: string; note: string }[];
     record: { value: string; label: string }[];
-    places: string;
   };
   contact: {
     email: string;

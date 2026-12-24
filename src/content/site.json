@@ -10,7 +10,7 @@
     "tiger-drinking",
     "leopard-backlit",
     "elephant-sunset",
-    "owl-autumn"
+    "fox-standing"
   ],
   "contactPhoto": "deer-dusk",
   "about": {
@@ -37,25 +37,6 @@
         "value": "32",
         "label": "forests, parks and sanctuaries"
       }
-    ],
-    "places": "Among them Kanha, Panna, Keoladeo, the Serengeti, Amboseli, Kruger, the Okavango, Hortobágy and Dovrefjell.",
-    "favourites": [
-      {
-        "species": "leopards",
-        "note": "Because you only ever see them after they have finished watching you."
-      },
-      {
-        "species": "owls",
-        "note": "Because they make you work in bad light, and reward it."
-      },
-      {
-        "species": "kingfishers",
-        "note": "Because I have missed the dive several hundred times."
-      },
-      {
-        "species": "elephants",
-        "note": "Because a family of them will rearrange your sense of time."
-      }
     ]
   },
   "contact": {
@@ -75,7 +56,6 @@
     "stories": "Stories and expeditions",
     "storiesLine": "What the frame leaves out: the cold, the wrong turns, the hours when nothing came.",
     "philosophy": "How I work",
-    "favourites": "Animals I keep going back for",
     "map": "Where I’ve been",
     "recognition": "Achievements and recognition",
     "contact": "Write to me",
@@ -95,23 +75,23 @@
       },
       {
         "time": "08:20",
-        "photo": "kingfisher-reed",
+        "photo": "kingfisher-malachite",
         "line": "The river wakes up and starts to hunt."
       },
       {
         "time": "12:10",
-        "photo": "eagle-reflection",
-        "line": "Hard light, still water. Most things have the sense to hide."
+        "photo": "eagle-soaring",
+        "line": "Hard light, warm air. Most things have the sense to hide."
       },
       {
         "time": "16:20",
-        "photo": "tiger-wading",
-        "line": "Too hot for patience. She walks in up to the shoulder."
+        "photo": "lion-kopje",
+        "line": "Too hot for patience. He has found the only breeze."
       },
       {
         "time": "18:45",
-        "photo": "cranes",
-        "line": "Everyone goes home at once, loudly."
+        "photo": "elephant-silhouette",
+        "line": "Everyone goes home at once, and nobody hurries."
       },
       {
         "time": "23:30",
@@ -121,7 +101,18 @@
     ]
   },
   "prints": {
-    "photos": [],
+    "photos": [
+      "eagle-reflection",
+      "tiger-road",
+      "owl-autumn",
+      "deer-mist",
+      "leopard-ledge",
+      "elephant-sunset",
+      "blue-ridges",
+      "elephant-bull",
+      "cranes",
+      "turtle-green"
+    ],
     "note": "Every print is made to order and signed. Tell me about the room and I will help you choose the paper.",
     "sizes": [
       {
@@ -173,12 +164,12 @@
     ],
     "walls": [
       {
-        "name": "Chalk",
-        "color": "#e4dfd3"
-      },
-      {
         "name": "Clay",
         "color": "#b98d6f"
+      },
+      {
+        "name": "Chalk",
+        "color": "#e4dfd3"
       },
       {
         "name": "Lichen",
@@ -211,7 +202,7 @@
         ]
       },
       {
-        "photo": "tiger-wading",
+        "photo": "tiger-rest",
         "line": "The heat arrives and the water shrinks. Everything comes to drink, including her.",
         "species": [
           "tigers",
@@ -276,5 +267,6 @@
         "species": []
       }
     ]
-  }
+  },
+  "offer": "Based in central India. Available for assignments, prints and small workshops."
 }

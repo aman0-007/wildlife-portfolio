@@ -60,7 +60,7 @@ export function validate(c: Content): Problem[] {
     s.need(x.name, 'Name'); s.need(x.country, 'Country'); s.need(x.region, 'Region');
     if (!(Math.abs(x.lat) <= 90 && Math.abs(x.lon) <= 180)) s.add('Latitude must be within 90 and longitude within 180.');
   });
-  c.achievements.forEach((x, i) => { const s = section('achievements', i, x.title || String(x.year)); s.need(x.title, 'Title'); s.photo(x.photo, 'Photograph', false); if (!Number.isInteger(x.year)) s.add('Year must be a number.'); });
+  c.achievements.forEach((x, i) => { const s = section('achievements', i, x.title || String(x.year)); s.need(x.title, 'Title'); if (!Number.isInteger(x.year)) s.add('Year must be a number.'); });
   unique('trips', c.trips.map((t) => t.slug), 'trips');
   c.trips.forEach((x, i) => {
     const s = section('trips', i, x.title || x.slug);
@@ -79,7 +79,6 @@ export function validate(c: Content): Problem[] {
   c.site.prints.photos.forEach((id) => s.photo(id, 'On your wall'));
   c.site.prints.sizes.forEach((x) => { if (!(x.long >= 10 && x.long <= 400)) s.add('On your wall: sizes must be between 10 and 400 cm.'); });
   for (const x of [...c.site.prints.frames, ...c.site.prints.walls]) { if (!/^#[0-9a-f]{6}$/i.test(x.color)) s.add(`On your wall, ${x.name || 'a colour'}: colours must look like #1b2a20.`); if (!x.name.trim()) s.add('On your wall: a frame or wall has no name.'); }
-  c.site.about.favourites.forEach((f) => { if (!slugs.has(f.species)) s.add('Favourite animals: a species room no longer exists.'); });
   return out;
 }
 
@@ -97,14 +96,12 @@ export function usedBy(c: Content, kind: 'photo' | 'species' | 'location' | 'cat
     c.trips.forEach((t) => { if (t.photo === id) out.push(`the trip “${t.title}”`); });
     c.species.forEach((s) => { if (s.cover === id) out.push(`the ${s.name} room`); });
     c.stories.forEach((s) => { if (s.cover === id || s.photos.includes(id) || s.blocks.some((b) => ('photo' in b && b.photo === id) || ('photos' in b && b.photos.includes(id)))) out.push(`the story “${s.title}”`); });
-    c.achievements.forEach((a) => { if (a.photo === id) out.push(`the achievement “${a.title}”`); });
   } else {
     const n = c.photos.filter((p) => (kind === 'species' ? p.species === id : kind === 'location' ? p.location === id : p.categories.includes(id))).length;
     if (n) out.push(`${n} photograph${n > 1 ? 's' : ''}`);
     if (kind === 'location') c.trips.forEach((t) => { if (t.location === id) out.push(`the trip “${t.title}”`); });
     if (kind === 'species') c.site.year.months.forEach((m, i) => { if (m.species.includes(id)) out.push(`${MONTHS[i]} in the year ahead`); });
     if (kind === 'location') c.stories.forEach((s) => { if (s.location === id) out.push(`the story “${s.title}”`); });
-    if (kind === 'species' && c.site.about.favourites.some((f) => f.species === id)) out.push('the favourite animals');
   }
   return out;
 }

@@ -4,7 +4,6 @@
     "title": "A Morning in the Forest",
     "location": "veluwe",
     "date": "October 2025",
-    "layout": "bleed",
     "cover": "forest-light",
     "photos": [
       "deer-forest",
@@ -68,11 +67,9 @@
     "title": "Tracking the Elusive Leopard",
     "location": "panna",
     "date": "February 2025",
-    "layout": "split",
-    "cover": "leopard-backlit",
     "photos": [
       "leopard-ledge",
-      "leopard-profile",
+      "leopard-backlit",
       "leopard-asleep",
       "leopard-eye"
     ],
@@ -108,7 +105,7 @@
       {
         "type": "pair",
         "photos": [
-          "leopard-profile",
+          "leopard-backlit",
           "leopard-asleep"
         ]
       },
@@ -123,14 +120,14 @@
         "type": "full",
         "photo": "leopard-backlit"
       }
-    ]
+    ],
+    "cover": "leopard-profile"
   },
   {
     "slug": "life-around-the-wetlands",
     "title": "Life Around the Wetlands",
     "location": "blackwater",
     "date": "March to June 2024",
-    "layout": "panorama",
     "cover": "eagle-reflection",
     "photos": [
       "osprey-landing",
@@ -198,8 +195,7 @@
     "title": "The World of Migratory Birds",
     "location": "hortobagy",
     "date": "October 2025",
-    "layout": "triptych",
-    "cover": "cranes",
+    "cover": "swan",
     "photos": [
       "cranes",
       "swan",

@@ -37,7 +37,7 @@ export const photoMore: Field[] = [
 
 export const siteGroups: { title: string; about: string; fields: Field[] }[] = [
   { title: 'Opening', about: 'Name, tagline and full-screen photographs', fields: [
-    { key: 'name', label: 'Name', type: 'text' }, { key: 'tagline', label: 'Tagline', type: 'text' },
+    { key: 'name', label: 'Name', type: 'text' }, { key: 'tagline', label: 'Tagline', type: 'text' }, { key: 'offer', label: 'Where you are based, and what for', type: 'text', help: 'One line under the tagline.' },
     { key: 'hero', label: 'Opening photographs', type: 'photos', help: 'Shown full screen, one after another. Wide photographs work best.' },
     { key: 'headings', label: '', type: 'group', fields: [{ key: 'explore', label: 'Button', type: 'text' }] },
   ] },
@@ -45,7 +45,7 @@ export const siteGroups: { title: string; about: string; fields: Field[] }[] = [
   { title: 'On your wall', about: 'Print sizes, prices, frames and wall colours', fields: [
     { key: 'headings', label: '', type: 'group', fields: [{ key: 'wall', label: 'Heading', type: 'text' }, { key: 'wallLine', label: 'Line', type: 'text' }] },
     { key: 'prints', label: '', type: 'group', fields: [
-      { key: 'photos', label: 'Photographs offered as prints', type: 'photos', help: 'While this is empty, visitors can hang every photograph in the gallery.' },
+      { key: 'photos', label: 'Photographs offered as prints', type: 'photos', help: 'Eight to ten work best. While this is empty, visitors can hang every photograph in the gallery.' },
       { key: 'sizes', label: 'Sizes', help: 'Without any size, the website leaves this section out.', type: 'list', item: 'size', blank: () => ({ long: 60, price: '' }), fields: [
         { key: 'long', label: 'Long side, in centimetres', type: 'number' }, { key: 'price', label: 'Price', type: 'text', help: 'As it should read, such as “From ₹9,000”. While empty: “Price on request”.' }] },
       { key: 'frames', label: 'Frames', type: 'list', item: 'frame', blank: () => ({ name: '', color: '#1b1a18', mount: true, bare: false }), fields: [
@@ -71,17 +71,14 @@ export const siteGroups: { title: string; about: string; fields: Field[] }[] = [
   ] },
   { title: 'About', about: 'Portrait, biography and philosophy', fields: [
     { key: 'about', label: '', type: 'group', fields: [
-    { key: 'portrait', label: 'Portrait', type: 'photo' },
+    { key: 'portrait', label: 'Portrait', type: 'photo', help: 'A photograph with your face in it works best: people like to see who they write to.' },
     { key: 'greeting', label: 'Opening line', type: 'text' },
     { key: 'bio', label: 'Biography', type: 'paragraphs' },
     { key: 'philosophy', label: 'Philosophy', type: 'paragraphs' },
-    { key: 'favourites', label: 'Favourite animals', type: 'list', item: 'animal', blank: (c) => ({ species: c.species[0]?.slug ?? '', note: '' }), fields: [
-      { key: 'species', label: 'Animal', type: 'select', options: speciesOptions }, { key: 'note', label: 'Why', type: 'text' }] },
     { key: 'record', label: 'Figures', type: 'list', item: 'figure', blank: () => ({ value: '', label: '' }), fields: [
       { key: 'value', label: 'Number', type: 'text' }, { key: 'label', label: 'What it counts', type: 'text' }] },
-    { key: 'places', label: 'Line about places', type: 'area' },
   ] },
-    { key: 'headings', label: '', type: 'group', fields: [{ key: 'philosophy', label: 'Heading above the philosophy', type: 'text' }, { key: 'favourites', label: 'Heading above the animals', type: 'text' }] },
+    { key: 'headings', label: '', type: 'group', fields: [{ key: 'philosophy', label: 'Heading above the philosophy', type: 'text' }] },
   ] },
   { title: 'Map', about: 'Heading', fields: [{ key: 'headings', label: '', type: 'group', fields: [{ key: 'map', label: 'Heading', type: 'text' }] }] },
   { title: 'Recognition', about: 'Heading', fields: [{ key: 'headings', label: '', type: 'group', fields: [{ key: 'recognition', label: 'Heading', type: 'text' }] }] },
@@ -115,9 +112,8 @@ export const lists = {
     { key: 'title', label: 'Title', type: 'text' }, { key: 'location', label: 'Location', type: 'select', options: placeOptions },
     { key: 'date', label: 'Date', type: 'text', help: 'As it should read, such as “October 2025”.' }, { key: 'intro', label: 'Introduction', type: 'area' },
     { key: 'cover', label: 'Cover', type: 'photo' }, { key: 'photos', label: 'Photographs from the trip', type: 'photos' },
-    { key: 'layout', label: 'Layout on the home page', type: 'select', options: fixed(['bleed', 'Full-width cover'], ['split', 'Tall cover, text beside it'], ['panorama', 'Wide panorama'], ['triptych', 'Three photographs together']) },
     { key: 'blocks', label: 'The story', type: 'blocks' },
-  ], blank: (c: Content) => ({ slug: '', title: '', location: c.locations[0]?.id ?? '', date: '', intro: '', cover: '', photos: [], layout: 'split', blocks: [{ type: 'text', body: [''] }] }) },
+  ], blank: (c: Content) => ({ slug: '', title: '', location: c.locations[0]?.id ?? '', date: '', intro: '', cover: '', photos: [], blocks: [{ type: 'text', body: [''] }] }) },
   species: { title: 'Species rooms', item: 'species', id: 'slug', name: 'name', photo: 'cover', fields: [
     { key: 'name', label: 'Name', type: 'text' }, { key: 'latin', label: 'Scientific name', type: 'text' }, { key: 'collective', label: 'A group is called', type: 'text' },
     { key: 'cover', label: 'Cover', type: 'photo' }, { key: 'note', label: 'Short note, on the home page', type: 'area' }, { key: 'essay', label: 'Text in the room', type: 'area' },
@@ -138,9 +134,9 @@ export const lists = {
     { key: 'access', label: 'Can visitors join?', type: 'select', options: fixed(['open', 'Yes, they can ask to join'], ['full', 'Fully booked'], ['private', 'No, only show where I am']) },
     { key: 'note', label: 'What it is like', type: 'area' }, { key: 'price', label: 'Price', type: 'text', help: 'Optional, as it should read.' }, { key: 'photo', label: 'Photograph', type: 'optionalPhoto' },
   ], blank: () => ({ slug: '', title: '', kind: 'Workshop', location: '', from: '', to: '', note: '', price: '', access: 'open' }) },
-  achievements: { title: 'Achievements', item: 'achievement', id: '', name: 'title', photo: 'photo', fields: [
+  achievements: { title: 'Achievements', item: 'achievement', id: '', name: 'title', photo: '', fields: [
     { key: 'title', label: 'Title', type: 'text' }, { key: 'kind', label: 'Kind', type: 'select', options: fixed(['Award', 'Award'], ['Publication', 'Publication'], ['Exhibition', 'Exhibition'], ['Featured', 'Featured']) },
-    { key: 'by', label: 'Organisation', type: 'text' }, { key: 'year', label: 'Year', type: 'number' }, { key: 'photo', label: 'Photograph', type: 'optionalPhoto' }, { key: 'url', label: 'Link', type: 'optionalText' },
+    { key: 'by', label: 'Organisation', type: 'text' }, { key: 'year', label: 'Year', type: 'number' }, { key: 'url', label: 'Link', type: 'optionalText' },
   ], blank: () => ({ year: new Date().getFullYear(), kind: 'Award', title: '', by: '' }) },
   categories: { title: 'Categories', item: 'category', id: 'id', name: 'label', photo: '', fields: [
     { key: 'label', label: 'Name', type: 'text' }, { key: 'line', label: 'Line shown when chosen', type: 'text' },

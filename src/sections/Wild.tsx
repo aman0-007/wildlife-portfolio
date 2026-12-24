@@ -5,15 +5,13 @@ import { species } from '@/data/species';
 import { ActiveHours } from '@/components/ActiveHours';
 import { ArrowRight } from '@/components/Icons';
 import { PhotoFrame } from '@/components/PhotoFrame';
-import { PhotoStrip } from '@/components/PhotoStrip';
 import { edit } from '@/lib/preview';
-import { findPhoto, photosOf } from '@/lib/content';
+import { findPhoto } from '@/lib/content';
 
 export function Wild() {
   const [slug, setSlug] = useState(species[0].slug);
   const now = species.find((s) => s.slug === slug) ?? species[0];
   const cover = findPhoto(now.cover)!;
-  const collection = photosOf(slug);
 
   return (
     <motion.section id="wild" tabIndex={-1} data-tone="dark" data-over aria-labelledby="wild-title" initial={false}
@@ -30,7 +28,7 @@ export function Wild() {
         </motion.div>
       </div>
 
-      <div {...edit('species', now.slug)} className="gutter relative -mt-28 pb-16 lg:mt-0 lg:grid lg:min-h-[max(100svh,860px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-end lg:gap-16 lg:pb-8 lg:pt-28">
+      <div {...edit('species', now.slug)} className="gutter relative -mt-28 pb-16 lg:mt-0 lg:grid lg:min-h-[max(100svh,860px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-end lg:gap-16 lg:pb-14 lg:pt-28">
         <ul className="scroller -mx-5 flex gap-7 px-5 lg:mx-0 lg:block lg:self-center lg:px-0" aria-label="Species">
           {species.map((s) => (
             <li key={s.slug}>
@@ -51,12 +49,11 @@ export function Wild() {
                 <p className="mt-2 max-w-[44ch]">{now.note}</p>
                 <Link to={`/species/${slug}`} className="link mt-2">Enter this room <ArrowRight /></Link>
               </div>
-              <div className="text-[0.95rem]">
+              <div className="text-base">
                 <p className="mb-2">Most active: {now.activeLabel}</p>
                 <ActiveHours species={now} />
               </div>
             </div>
-            <PhotoStrip photos={collection} height="clamp(7.5rem, 14vh, 10rem)" label={`${now.name} photographs`} className="mt-5" />
           </motion.div>
         </AnimatePresence>
       </div>

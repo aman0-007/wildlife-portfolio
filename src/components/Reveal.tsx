@@ -6,19 +6,19 @@ const ease = [0.22, 0.8, 0.24, 1] as const;
 
 /** Lines that rise out of a mask, one after the other. */
 export function Lines({ lines, delay = 0, onScroll }: { lines: string[]; delay?: number; onScroll?: boolean }) {
-  const to = { y: '0%' };
   // While somebody types, the words must not keep rising
   if (editing) return <>{lines.map((line, i) => <span key={i} className="block">{line || '…'}</span>)}</>;
   return (
     <>
       {lines.map((line, i) => (
-        <span key={line} className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
-          <motion.span className="block" initial={{ y: '112%' }}
-            {...(onScroll ? { whileInView: to, viewport: { once: true } } : { animate: to })}
+        // The mask is what must come into view: the words are outside it until they rise
+        <motion.span key={line} className="-mb-[0.14em] block overflow-hidden pb-[0.14em]" initial="below"
+          {...(onScroll ? { whileInView: 'up', viewport: { once: true } } : { animate: 'up' })}>
+          <motion.span className="block" variants={{ below: { y: '112%' }, up: { y: '0%' } }}
             transition={{ duration: 1.15, ease, delay: delay + i * 0.11 }}>
             {line}{' '}
           </motion.span>
-        </span>
+        </motion.span>
       ))}
     </>
   );

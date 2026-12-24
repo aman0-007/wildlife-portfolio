@@ -8,6 +8,7 @@ export const FILES = ['site', 'photos', 'categories', 'species', 'stories', 'loc
 
 /** Adds the sections that the website has gained since this content was saved. */
 export function complete(c: Content, now?: Content): Content {
+  c.site.offer ??= now?.site.offer ?? '';
   c.trips ??= now?.trips ?? [];
   c.site.day ??= now?.site.day ?? { moments: [] };
   c.site.prints ??= now?.site.prints ?? { photos: [], note: '', sizes: [], frames: [], walls: [] };

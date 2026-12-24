@@ -10,18 +10,17 @@ import { edit } from '@/lib/preview';
 import { findPhoto, findPhotos, gallery } from '@/lib/content';
 
 const kinds = [
-  { id: 'collaboration', label: 'Collaboration', prompt: 'What would you like to make together?' },
-  { id: 'assignment', label: 'Assignment', prompt: 'What is the story, and who is it for?' },
+  { id: 'project', label: 'Work together', prompt: 'What is the story, and who is it for?' },
   { id: 'licensing', label: 'Licence or print', prompt: 'Where will it appear, or hang? Sizes and dates help.' },
   { id: 'trip', label: 'Join a trip', prompt: 'Have you photographed wildlife before? What do you hope to see?' },
   { id: 'other', label: 'Something else', prompt: 'What is on your mind?' },
 ] as const;
 type Kind = (typeof kinds)[number]['id'];
 
-const empty = { kind: 'collaboration' as Kind, name: '', email: '', photos: [] as string[], print: '', trip: '', use: 'Editorial', where: '', when: '', message: '' };
+const empty = { kind: 'project' as Kind, name: '', email: '', photos: [] as string[], print: '', trip: '', use: 'Editorial', where: '', when: '', message: '' };
 type Values = typeof empty;
 type Errors = Partial<Record<keyof Values, string>>;
-const DRAFT = 'enquiry-draft-2';
+const DRAFT = 'enquiry-draft-3';
 
 function readDraft(): Values {
   try { return { ...empty, ...JSON.parse(sessionStorage.getItem(DRAFT) ?? '{}') }; } catch { return empty; }
@@ -31,7 +30,7 @@ function letter(v: Values) {
   const extra = v.kind === 'licensing'
     ? [...findPhotos(v.photos).map((p) => `Photograph: ${p.title} (${p.id})`), v.print && `Print: ${v.print}`, `Use: ${v.use}`]
     : v.kind === 'trip' ? [trips.filter((t) => t.slug === v.trip).map((t) => `Trip: ${t.title}, ${span(t)}`)[0]]
-    : v.kind === 'assignment' ? [v.where && `Where: ${v.where}`, v.when && `When: ${v.when}`] : [];
+    : v.kind === 'project' ? [v.where && `Where: ${v.where}`, v.when && `When: ${v.when}`] : [];
   return {
     subject: `${kinds.find((k) => k.id === v.kind)!.label} enquiry from ${v.name}`,
     body: [v.message, '', ...extra.filter(Boolean), '', v.name, v.email].join('\n').replace(/\n{3,}/g, '\n\n'),
@@ -41,9 +40,9 @@ function letter(v: Values) {
 function Field({ id, label, error, children, className = '' }: { id: string; label: string; error?: string; children: ReactNode; className?: string }) {
   return (
     <div className={className}>
-      <label htmlFor={id} className="block text-[0.95rem] text-bone/85">{label}</label>
+      <label htmlFor={id} className="block text-base text-bone/85">{label}</label>
       {children}
-      {error && <p id={`${id}-error`} className="mt-1.5 text-sm text-[#f0ad96]">{error}</p>}
+      {error && <p id={`${id}-error`} className="mt-1.5 text-base text-[#f0ad96]">{error}</p>}
     </div>
   );
 }
@@ -99,7 +98,7 @@ export function Contact() {
 
   return (
     <section id="contact" tabIndex={-1} data-tone="dark" data-over aria-labelledby="contact-title" className="relative isolate overflow-hidden bg-char text-bone outline-none">
-      {cover && <div className="absolute inset-0 -z-10"><PhotoFrame photo={cover} sizes="100vw" ratio={null} className="h-full" decorative /><div {...edit('site', 'contactPhoto')} className="absolute inset-0 bg-[linear-gradient(rgb(16_19_16/0.5),rgb(16_19_16/0.72)_45%,#141713)] lg:bg-[linear-gradient(to_top,#141713,transparent_30%),linear-gradient(to_right,rgb(16_19_16/0.25),rgb(16_19_16/0.9)_52%)]" /></div>}
+      {cover && <div className="absolute inset-0 -z-10"><PhotoFrame photo={cover} sizes="100vw" ratio={null} className="h-full" decorative /><div {...edit('site', 'contactPhoto')} className="absolute inset-0 bg-[linear-gradient(rgb(16_19_16/0.3),rgb(16_19_16/0.68)_40%)] lg:bg-[linear-gradient(to_top,rgb(16_19_16/0.55),transparent_45%),linear-gradient(to_right,transparent_10%,rgb(16_19_16/0.74)_52%)]" /></div>}
       <div {...edit('site', 'contactPhoto')} className="gutter grid gap-14 pb-20 pt-40 lg:min-h-svh lg:grid-cols-2 lg:gap-24 lg:pb-28 lg:pt-32">
         <div className="flex flex-col lg:justify-between">
           <h2 id="contact-title" className="t-xl max-w-[9ch]" {...edit('site', 'headings.contact')}>{site.headings.contact}</h2>
@@ -131,7 +130,7 @@ export function Contact() {
           ) : (
             <motion.form key="form" noValidate onSubmit={submit} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-7 self-center">
               <fieldset>
-                <legend className="text-[0.95rem] text-bone/85">This is about</legend>
+                <legend className="text-base text-bone/85">This is about</legend>
                 <div className="mt-1 flex flex-wrap gap-x-7">
                   {kinds.filter((k) => k.id !== 'trip' || joinable.length).map((k) => (
                     <label key={k.id} className={`relative flex min-h-11 cursor-pointer items-center font-display text-xl transition-opacity sm:text-2xl ${v.kind === k.id ? '' : 'opacity-70 hover:opacity-100'} has-focus-visible:outline-2 has-focus-visible:outline-lichen`}>
@@ -166,7 +165,7 @@ export function Contact() {
                 </div>
               )}
               {v.kind === 'trip' && <Field id="enquiry-trip" label="Which one" error={errors.trip}><select {...bind('trip')}><option value="">Choose one</option>{joinable.map((t) => <option key={t.slug} value={t.slug}>{t.title}, {span(t)}</option>)}</select></Field>}
-              {v.kind === 'assignment' && (
+              {v.kind === 'project' && (
                 <div className="grid gap-7 sm:grid-cols-2">
                   <Field id="enquiry-where" label="Where (if you know)"><input {...bind('where')} /></Field>
                   <Field id="enquiry-when" label="When (roughly)"><input {...bind('when')} /></Field>
