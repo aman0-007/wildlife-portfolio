@@ -51,7 +51,7 @@ export function Hero() {
           <h1 className="t-xl"><Lines lines={[site.name]} delay={0.25} /></h1>
           <p className="prose-field mt-2 max-w-[30ch] sm:max-w-none"><Lines lines={[site.tagline]} delay={0.5} /></p>
           <motion.button type="button" onClick={() => goTo('work')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1, duration: 0.8 }}
-            className="link mt-4 text-lg [--ax:0] [--ay:4px]">Explore portfolio <ArrowDown /></motion.button>
+            className="link mt-4 text-lg [--ax:0] [--ay:4px]">{site.headings.explore} <ArrowDown /></motion.button>
         </div>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.3, duration: 0.8 }} className="flex items-end gap-5 text-sm">
           <ol className="flex flex-1 gap-3 lg:w-[30rem]" aria-label="Opening photographs">

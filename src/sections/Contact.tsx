@@ -95,7 +95,7 @@ export function Contact() {
       {cover && <div className="absolute inset-0 -z-10"><PhotoFrame photo={cover} sizes="100vw" ratio={null} className="h-full" decorative /><div className="absolute inset-0 bg-[linear-gradient(rgb(16_19_16/0.5),rgb(16_19_16/0.72)_45%,#141713)] lg:bg-[linear-gradient(to_top,#141713,transparent_30%),linear-gradient(to_right,rgb(16_19_16/0.25),rgb(16_19_16/0.9)_52%)]" /></div>}
       <div className="gutter grid gap-14 pb-20 pt-40 lg:min-h-svh lg:grid-cols-2 lg:gap-24 lg:pb-28 lg:pt-32">
         <div className="flex flex-col lg:justify-between">
-          <h2 id="contact-title" className="t-xl max-w-[9ch]">Write to me</h2>
+          <h2 id="contact-title" className="t-xl max-w-[9ch]">{site.headings.contact}</h2>
           <div className="mt-8">
             <p className="prose-field max-w-[32ch]">{site.contact.invitation}</p>
             <a href={`mailto:${site.contact.email}`} className="link mt-5 text-lg">{site.contact.email}</a><br />

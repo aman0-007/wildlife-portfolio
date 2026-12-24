@@ -81,3 +81,15 @@ select.field option { background: #1b2a20; color: #efece4; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* Control room */
+.a-input { width: 100%; min-height: 44px; padding: 0.55rem 0.75rem; font-size: 1rem; line-height: 1.5; color: var(--color-ink); background: #fff; border: 1px solid rgb(28 31 26 / 0.35); border-radius: 0; color-scheme: light; }
+.a-input:focus { outline: 2px solid var(--color-clay); outline-offset: 0; border-color: transparent; }
+.a-main { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1.25rem; font-weight: 500; color: #fff; background: var(--color-forest); transition: background 0.2s; }
+.a-main:hover { background: var(--color-moss); }
+.a-main:disabled { opacity: 0.45; cursor: default; }
+.a-link { min-height: 44px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+.a-link:hover { color: var(--color-clay); }
+.a-icon { display: grid; place-items: center; width: 40px; height: 44px; }
+.a-icon:hover { color: var(--color-clay); }
+.a-icon:disabled { opacity: 0.25; cursor: default; }

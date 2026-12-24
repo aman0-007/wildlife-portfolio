@@ -14,7 +14,7 @@ export function Recognition() {
     <section id="recognition" tabIndex={-1} data-tone="bone" aria-labelledby="recognition-title" className="gutter bg-bone py-24 text-ink outline-none sm:py-36">
       <div className="grid gap-x-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <div>
-          <h2 id="recognition-title" className="t-md max-w-[12ch]">Achievements and recognition</h2>
+          <h2 id="recognition-title" className="t-md max-w-[12ch]">{site.headings.recognition}</h2>
           {site.showSampleCredits && <p className="mt-3 text-sm text-stone">Sample entries, to be replaced.</p>}
           <div aria-hidden className="sticky top-24 mt-10 hidden aspect-[4/5] w-full overflow-hidden lg:block">
             <AnimatePresence initial={false}>

@@ -14,24 +14,31 @@ npm run dev
 | `npm run photos` | Prepares new photographs: WebP sizes, dimensions, blur previews |
 | `npm run check` | Finds broken links between photographs, species, stories and places |
 
-## Changing the content
+## The control room
 
-Everything lives in `src/data/`. No component needs editing.
+Open `/admin` on the published site. It edits every photograph, text, story, species room, map location, achievement and category, with a preview before anything goes public. **Publish** saves one commit to `main`, and the workflow below rebuilds the site. **History** brings back any earlier version.
 
-| File | Holds |
-| --- | --- |
-| `site.ts` | Name, tagline, opening photographs, biography, contact details |
-| `photos.ts` | Every photograph and its caption |
-| `categories.ts`, `species.ts` | Gallery filters and species rooms |
-| `stories.ts` | Expeditions, built from text, photo, pair, aside and quote blocks |
-| `locations.ts` | Places on the map. Regions and countries in the filters come from here |
-| `achievements.ts` | Awards, publications, exhibitions |
+**Giving somebody access.** They need an access key, not a GitHub account. The repository owner makes it:
 
-**Add a photograph:** put `my-tiger.jpg` in `originals/`, add an entry with `id: 'my-tiger'` to `photos.ts`, run `npm run photos`.
+1. Open [new fine-grained token](https://github.com/settings/personal-access-tokens/new).
+2. Name it after the person and choose when it expires.
+3. Repository access: **Only select repositories**, and choose this one only.
+4. Permissions: **Contents, Read and write**. Nothing else.
+5. Generate it and hand it over privately, like a password. Never put it in this repository.
 
-**Replace a sample:** put your file in `originals/` under the sample's id, update its entry (remove `source` and `credit`), run `npm run photos -- --force`.
+The key can change every file in this repository, so make one per person. To end somebody's access, delete their key on GitHub. Commits made with it appear under the owner's name.
 
-**Remove a photograph:** delete its entry, run `npm run photos`, then `npm run check` to see where it was still used.
+Uploads are reduced to 2600 px and lose hidden data such as GPS positions. If this repository is public, so are its uploads and its history, including photographs that were later replaced.
+
+## Changing the content by hand
+
+Everything lives in `src/content/`, one JSON file per section. The shapes are described in `src/data/types.ts`, and the forms in the control room are drawn from `src/admin/schema.ts`. The order of `photos.json` is the order of the gallery.
+
+**Add a photograph:** put `my-tiger.jpg` in `originals/`, add an entry with `"id": "my-tiger"` to `photos.json`, run `npm run photos`.
+
+**Replace one:** put the new file in `originals/` under a new name, set the entry's `image` to that name without `.jpg`, remove `source` and `credit`, run `npm run photos`.
+
+**Remove one:** delete its entry, then run `npm run check` to see where it was still used.
 
 ## Publishing
 
@@ -39,9 +46,9 @@ Everything lives in `src/data/`. No component needs editing.
 
 ## Before going live
 
-- Replace the sample name, texts, awards and photographs, then set `showSampleCredits: false` in `site.ts`.
-- Set `contact.email`, `contact.instagram` and `contact.formEndpoint` in `site.ts`. The endpoint is any URL that accepts a JSON POST, such as a Formspree form. While it is empty, the form prepares an email for the visitor to send.
-- Update the title and description in `index.html` too.
+- Replace the sample name, texts, awards and photographs, then turn off the sample notices under Site and texts.
+- Set the email, Instagram and form address under Contact. The form address is any URL that accepts a JSON POST, such as a Formspree form. While it is empty, the form prepares an email for the visitor to send.
+- Update the page title and description under Search engines and notices.
 - On a host other than GitHub Pages, serve `index.html` for unknown paths, because the site uses real URLs (`/stories/...`).
 
 Sample photographs are from Unsplash, under the Unsplash License. Behind a proxy, run `npm run photos` with `NODE_USE_ENV_PROXY=1`.

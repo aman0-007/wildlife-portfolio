@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
 import { Link, useLocation } from 'react-router';
+import { achievements } from '@/data/achievements';
+import { places } from '@/data/locations';
 import { site } from '@/data/site';
+import { species } from '@/data/species';
+import { stories } from '@/data/stories';
 import { useExhibition, type SectionId } from './Exhibition';
 import { ArrowUp } from './Icons';
 
-const items: { id: SectionId; label: string }[] = [
+const all: { id: SectionId; label: string }[] = [
   { id: 'work', label: 'Photographs' },
   { id: 'wild', label: 'Species' },
   { id: 'stories', label: 'Stories' },
@@ -14,6 +18,8 @@ const items: { id: SectionId; label: string }[] = [
   { id: 'recognition', label: 'Recognition' },
   { id: 'contact', label: 'Contact' },
 ];
+const missing: Partial<Record<SectionId, boolean>> = { wild: !species.length, stories: !stories.length, map: !places.length, recognition: !achievements.length };
+const items = all.filter((i) => !missing[i.id]);
 
 /** Reads which section, and which wall colour, lies under the bar. */
 function useUnderBar(pathname: string) {

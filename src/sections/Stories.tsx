@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Link } from 'react-router';
+import { site } from '@/data/site';
 import { stories } from '@/data/stories';
 import type { Photo, Story } from '@/data/types';
 import { ArrowRight } from '@/components/Icons';
@@ -92,8 +93,8 @@ export function Stories() {
   return (
     <section id="stories" tabIndex={-1} data-tone="bone" aria-labelledby="stories-title" className="bg-bone pb-28 pt-20 text-ink outline-none sm:pb-40">
       <div className="gutter flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2 pb-8">
-        <h2 id="stories-title" className="t-md">Stories and expeditions</h2>
-        <p className="max-w-[44ch] text-stone">What the frame leaves out: the cold, the wrong turns, the hours when nothing came.</p>
+        <h2 id="stories-title" className="t-md">{site.headings.stories}</h2>
+        <p className="max-w-[44ch] text-stone">{site.headings.storiesLine}</p>
       </div>
       <div className="space-y-28 sm:space-y-40">
         {stories.map((story) => {

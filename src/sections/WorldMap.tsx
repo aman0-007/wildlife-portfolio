@@ -7,6 +7,7 @@ import { feature } from 'topojson-client';
 import type { FeatureCollection } from 'geojson';
 import { AnimatePresence, motion } from 'framer-motion';
 import { places } from '@/data/locations';
+import { site } from '@/data/site';
 import type { Place } from '@/data/types';
 import { useExhibition } from '@/components/Exhibition';
 import { ArrowLeft, Minus, Plus } from '@/components/Icons';
@@ -113,7 +114,7 @@ export function WorldMap() {
   return (
     <section id="map" tabIndex={-1} data-tone="dark" aria-labelledby="map-title" className="bg-char pt-20 text-bone outline-none lg:pt-24">
       <div className="gutter flex flex-wrap items-end justify-between gap-x-12 gap-y-4 pb-6">
-        <h2 id="map-title" className="t-lg">Where I’ve been</h2>
+        <h2 id="map-title" className="t-lg">{site.headings.map}</h2>
         <div className="flex max-w-full flex-wrap items-center gap-x-7 gap-y-1">
           <div role="group" aria-label="Filter the map by region" className="flex flex-wrap gap-x-7">
             {['all', ...regions].map((r) => (

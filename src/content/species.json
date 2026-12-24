@@ -1,0 +1,182 @@
+[
+  {
+    "slug": "tigers",
+    "name": "Tigers",
+    "latin": "Panthera tigris",
+    "collective": "a streak",
+    "cover": "tiger-wading",
+    "ground": "#1b1a12",
+    "accent": "#eda24c",
+    "hang": "stack",
+    "active": [
+      [
+        4.5,
+        9
+      ],
+      [
+        16.5,
+        21
+      ]
+    ],
+    "activeLabel": "dawn and dusk",
+    "note": "Mostly you see where a tiger has been: a print over your own tyre track, a langur shouting at nothing.",
+    "essay": "You learn a tiger through everything else first. The chital stop grazing, the langurs shout, a peacock goes up. Then the forest is quiet, and an animal the colour of dry grass is standing in the dry grass."
+  },
+  {
+    "slug": "leopards",
+    "name": "Leopards",
+    "latin": "Panthera pardus",
+    "collective": "a leap",
+    "cover": "leopard-ledge",
+    "ground": "#15110b",
+    "accent": "#dcb873",
+    "hang": "frieze",
+    "active": [
+      [
+        0,
+        6
+      ],
+      [
+        18,
+        24
+      ]
+    ],
+    "activeLabel": "dusk until dawn",
+    "note": "The cat that lives closest to people and is seen by the fewest of them.",
+    "essay": "A leopard needs very little: a ledge, a tree, a hedge behind a village. It does its living in the gaps that others leave, which is why finding one feels less like luck and more like being allowed."
+  },
+  {
+    "slug": "elephants",
+    "name": "Elephants",
+    "latin": "Loxodonta africana, Elephas maximus",
+    "collective": "a parade",
+    "cover": "elephant-calf",
+    "ground": "#23242a",
+    "accent": "#d5c3b4",
+    "hang": "stack",
+    "active": [
+      [
+        5,
+        10.5
+      ],
+      [
+        15.5,
+        20
+      ],
+      [
+        22,
+        24
+      ]
+    ],
+    "activeLabel": "most of the day and part of the night",
+    "note": "Families led by a grandmother who remembers where the water was in the last bad year.",
+    "essay": "They walk quietly for their size, sleep little and grieve openly. With elephants I try to arrive early and stay parked. After an hour you stop being a vehicle and become a slightly odd rock."
+  },
+  {
+    "slug": "deer",
+    "name": "Deer",
+    "latin": "Cervidae",
+    "collective": "a herd",
+    "cover": "deer-ember",
+    "ground": "#1f1406",
+    "accent": "#e5a23a",
+    "hang": "scatter",
+    "active": [
+      [
+        4.5,
+        8.5
+      ],
+      [
+        17,
+        21.5
+      ]
+    ],
+    "activeLabel": "first and last light",
+    "note": "The first animal most of us ever watched, and the one we stop seeing soonest.",
+    "essay": "In October the woods near any city are louder than people expect. I go for the rut and stay for the ordinary mornings after it, when the stags are tired and the mist does most of the composing."
+  },
+  {
+    "slug": "kingfishers",
+    "name": "Kingfishers",
+    "latin": "Alcedinidae",
+    "collective": "a concentration",
+    "cover": "kingfisher-reed",
+    "ground": "#122322",
+    "accent": "#55bfc6",
+    "hang": "scatter",
+    "active": [
+      [
+        6,
+        11
+      ],
+      [
+        15,
+        18
+      ]
+    ],
+    "activeLabel": "morning and late afternoon",
+    "note": "A blue line drawn over the water, usually while you were changing batteries.",
+    "essay": "Find the perch, not the bird. A kingfisher has three or four favourites along a stretch of river and will come back to each of them, eventually, if you can sit still for longer than it can."
+  },
+  {
+    "slug": "eagles",
+    "name": "Eagles",
+    "latin": "Haliaeetus leucocephalus",
+    "collective": "a convocation",
+    "cover": "eagle-hunting",
+    "ground": "#211f26",
+    "accent": "#dcd0c6",
+    "hang": "frieze",
+    "active": [
+      [
+        7,
+        16.5
+      ]
+    ],
+    "activeLabel": "full daylight",
+    "note": "Eight hours of sitting in a dead pine, for one minute that nobody forgets.",
+    "essay": "The eagle on the coin is always flying. The eagle in the marsh is mostly waiting, often damp, and not above stealing a fish from an osprey. I like the second one more."
+  },
+  {
+    "slug": "owls",
+    "name": "Owls",
+    "latin": "Strigiformes",
+    "collective": "a parliament",
+    "cover": "owl-pair",
+    "ground": "#221c11",
+    "accent": "#ecc65c",
+    "hang": "scatter",
+    "active": [
+      [
+        0,
+        5.5
+      ],
+      [
+        19,
+        24
+      ]
+    ],
+    "activeLabel": "after dark",
+    "note": "You search the whole wood for an hour, and it has been looking at you the entire time.",
+    "essay": "Their feathers are edged so softly that they fly without a sound. So you do not listen for the owl. You listen for the small birds that have found it, and follow the complaint."
+  },
+  {
+    "slug": "butterflies",
+    "name": "Butterflies",
+    "latin": "Lepidoptera",
+    "collective": "a kaleidoscope",
+    "cover": "butterfly-crow",
+    "ground": "#1c3331",
+    "accent": "#ffa45f",
+    "hang": "scatter",
+    "active": [
+      [
+        9,
+        16
+      ]
+    ],
+    "activeLabel": "the warm middle of the day",
+    "note": "Get up before they do. A cold butterfly is the most patient model there is.",
+    "essay": "For a few minutes after sunrise the meadow is a gallery already hung: everything folded, everything wet, nothing able to leave. Then the first wing opens to the sun and the exhibition closes."
+  }
+]

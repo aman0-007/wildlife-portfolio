@@ -1,6 +1,10 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
+import { achievements } from '@/data/achievements';
+import { places } from '@/data/locations';
 import { site } from '@/data/site';
+import { species } from '@/data/species';
+import { stories } from '@/data/stories';
 import { useExhibition, type SectionId } from '@/components/Exhibition';
 import { useSeo } from '@/hooks';
 import { About } from '@/sections/About';
@@ -28,7 +32,13 @@ export function Home() {
   return (
     <main id="main" tabIndex={-1} className="outline-none">
       <script type="application/ld+json">{JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: site.name, jobTitle: 'Wildlife and nature photographer', description: site.seo.description })}</script>
-      <Hero /><Work /><Wild /><Stories /><About /><WorldMap /><Recognition /><Contact />
+      <Hero /><Work />
+      {species.length > 0 && <Wild />}
+      {stories.length > 0 && <Stories />}
+      <About />
+      {places.length > 0 && <WorldMap />}
+      {achievements.length > 0 && <Recognition />}
+      <Contact />
     </main>
   );
 }

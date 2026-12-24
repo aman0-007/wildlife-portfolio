@@ -1,9 +1,13 @@
-export type Category = 'wildlife' | 'birds' | 'mammals' | 'reptiles' | 'landscapes' | 'macro';
+/** The content itself is in src/content/*.json, which the control room at /admin edits. */
+
+export interface CategoryInfo { id: string; label: string; line: string }
 
 export interface Photo {
-  /** Unique, URL-safe name. Also the file name in /originals and /public/photos. */
+  /** Unique, URL-safe name. Other content points here with it. */
   id: string;
-  /** Where `npm run photos` downloads the original, if /originals/<id>.jpg does not exist. */
+  /** File name in /originals, if it is not the id. The control room gives every upload a new one. */
+  image?: string;
+  /** Where `npm run photos` downloads the original, if /originals/<image or id>.jpg does not exist. */
   source?: string;
   title: string;
   /** Common name of the subject, or the kind of place for a landscape. */
@@ -12,7 +16,7 @@ export interface Photo {
   description: string;
   /** Used by screen readers and search engines. Say what is in the frame. */
   alt: string;
-  categories: Category[];
+  categories: string[];
   /** Slug from species.ts, if the photograph belongs in one of the species rooms. */
   species?: string;
   /** Id from locations.ts. */
@@ -25,8 +29,6 @@ export interface Photo {
   credit?: { name: string; url: string };
   /** Keeps the photograph out of the gallery, the map and the lists. */
   unlisted?: boolean;
-  /** Shown early in the gallery. Lower comes first. */
-  rank?: number;
 }
 
 export interface Species {
@@ -87,4 +89,43 @@ export interface Achievement {
   /** Photograph shown when the entry is hovered or focused. */
   photo?: string;
   url?: string;
+}
+
+export interface Site {
+  name: string;
+  tagline: string;
+  seo: { title: string; description: string };
+  /** Shows who made the sample photographs, and marks sample text. */
+  showSampleCredits: boolean;
+  /** Photo ids that open the site, in order. */
+  hero: string[];
+  contactPhoto: string;
+  headings: Record<'explore' | 'work' | 'workLine' | 'stories' | 'storiesLine' | 'philosophy' | 'favourites' | 'map' | 'recognition' | 'contact' | 'footer', string>;
+  about: {
+    portrait: string;
+    greeting: string;
+    bio: string[];
+    philosophy: string[];
+    favourites: { species: string; note: string }[];
+    record: { value: string; label: string }[];
+    places: string;
+  };
+  contact: {
+    email: string;
+    instagram: { handle: string; url: string };
+    invitation: string;
+    replyNote: string;
+    /** Accepts the enquiry as a JSON POST. While empty, the form prepares an email instead. */
+    formEndpoint: string;
+  };
+}
+
+export interface Content {
+  site: Site;
+  photos: Photo[];
+  categories: CategoryInfo[];
+  species: Species[];
+  stories: Story[];
+  locations: Place[];
+  achievements: Achievement[];
 }

@@ -6,10 +6,12 @@ import { ExhibitionProvider, useExhibition } from '@/components/Exhibition';
 import { Footer } from '@/components/Footer';
 import { Nav } from '@/components/Nav';
 import { ErrorBoundary, Loading, Missing } from '@/components/States';
+import { leavePreview, preview } from '@/lib/preview';
 import { Home } from '@/pages/Home';
 
 const StoryPage = lazy(() => import('@/pages/StoryPage'));
 const SpeciesPage = lazy(() => import('@/pages/SpeciesPage'));
+const AdminPage = lazy(() => import('@/admin/AdminPage'));
 const hash = import.meta.env.VITE_ROUTER === 'hash';
 const Router = hash ? HashRouter : BrowserRouter;
 const basename = hash ? undefined : import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -38,16 +40,30 @@ function Pages() {
   );
 }
 
+function Site() {
+  return (
+    <ExhibitionProvider>
+      <Nav />
+      <Pages />
+      {preview && (
+        <p className="fixed bottom-4 left-4 z-[75] flex min-h-12 items-center gap-4 bg-lichen px-4 text-sm font-medium text-ink">
+          Preview of unpublished changes <button type="button" className="min-h-11 underline underline-offset-2" onClick={leavePreview}>Leave</button>
+        </p>
+      )}
+      <Cursor />
+    </ExhibitionProvider>
+  );
+}
+
 export function App() {
   return (
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
         <Router basename={basename}>
-          <ExhibitionProvider>
-            <Nav />
-            <Pages />
-          </ExhibitionProvider>
-          <Cursor />
+          <Routes>
+            <Route path="/admin" element={<Suspense fallback={<Loading />}><AdminPage /></Suspense>} />
+            <Route path="*" element={<Site />} />
+          </Routes>
         </Router>
       </MotionConfig>
     </ErrorBoundary>

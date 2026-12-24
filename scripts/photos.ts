@@ -1,6 +1,6 @@
 /**
  * Prepares every photograph listed in src/data/photos.ts:
- *   1. takes originals/<id>.jpg|png|webp|tif, or downloads `source` if there is none
+ *   1. takes originals/<image or id>.jpg|png|webp|tif, or downloads `source` if there is none
  *   2. writes responsive WebP files to public/photos/
  *   3. records size, average colour and a tiny blur in src/data/generated-photo-meta.json
  *
@@ -36,7 +36,9 @@ async function load(id: string, source?: string): Promise<Buffer> {
   return Buffer.from(await res.arrayBuffer());
 }
 
-async function prepare({ id, source }: { id: string; source?: string }) {
+async function prepare(photo: { id: string; image?: string; source?: string }) {
+  const id = photo.image ?? photo.id;
+  const { source } = photo;
   if (!force && old[id] && old[id].widths.every((w) => existsSync(new URL(`${id}-${w}.webp`, OUT)))) {
     meta[id] = old[id];
     return;
